@@ -43,9 +43,10 @@ next-env.d.ts
 # generated runtime bundle (built via predev/prebuild)
 /public/onomato-runtime.mjs
 
-# ignore all markdown files except root README.md
+# ignore all markdown files except root README.md and BUILD_LOG.md
 *.md
 !/README.md
+!/BUILD_LOG.md
 
 # local editor / agent configs
 .claude/
