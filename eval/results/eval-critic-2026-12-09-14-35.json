@@ -1,0 +1,3140 @@
+{
+  "schemaVersion": "1.0",
+  "status": "partial",
+  "gitSha": "0e318a2",
+  "promptsVersion": "1.0",
+  "promptsSha256": "8bb4baf6b2f407f92e89eb5a098fd98e5df33d1401ed9c62c46253c5783756c8",
+  "modelId": "gemini-3.1-flash-lite",
+  "provider": "google",
+  "useCritic": true,
+  "timestampIso": "2026-12-09T14:50:28.832Z",
+  "summary": {
+    "total": 19,
+    "completed": 13,
+    "apiErrors": 6,
+    "interrupted": 3,
+    "iteration1PassCount": 3,
+    "iteration1PassRate": 23.1,
+    "finalPassCount": 9,
+    "finalPassRate": 69.2,
+    "meanRepairIterations": 1.69,
+    "meanLatencyMs": 53983,
+    "perGateFailCounts": {
+      "A": 0,
+      "B": 1,
+      "C": 3,
+      "D": 0
+    },
+    "criticEvaluatedCount": 12,
+    "criticBlindMatchCount": 1,
+    "criticBlindMatchRate": 8.3,
+    "byCategory": {
+      "foley": {
+        "total": 5,
+        "iteration1Pass": 1,
+        "finalPass": 4
+      },
+      "ui": {
+        "total": 5,
+        "iteration1Pass": 1,
+        "finalPass": 4
+      },
+      "scifi": {
+        "total": 3,
+        "iteration1Pass": 1,
+        "finalPass": 1
+      },
+      "ambient": {
+        "total": 0,
+        "iteration1Pass": 0,
+        "finalPass": 0
+      },
+      "abstract": {
+        "total": 0,
+        "iteration1Pass": 0,
+        "finalPass": 0
+      }
+    },
+    "modelsUsed": {
+      "gemini-2.5-flash": 9,
+      "gemini-3.5-flash-lite": 14,
+      "gemini-3.1-flash-lite": 20,
+      "gemini-flash-lite-latest": 6
+    }
+  },
+  "outcomes": [
+    {
+      "id": "f01",
+      "category": "foley",
+      "prompt": "Heavy leather boot stepping onto wet gravel",
+      "ok": true,
+      "interrupted": "Auto-repair 1/3 stopped (The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.) — kept best verified patch.",
+      "provider": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "latencyMs": 38931,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 1,
+      "targetSource": "rule",
+      "ruleId": "footstep",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 291 Hz (L/M/H 89%/7%/3%) vs target 'broadband'. Fix: broadband needs energy in all three bands; mid (250–2500 Hz) is 7%, needs ≥15%; high (>2500 Hz) is 3%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 4194 Hz (L/M/H 0%/8%/92%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 8%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate C FAIL: spectral centroid 4194 Hz (L/M/H 0%/8%/92%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 8%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+      ],
+      "designNotes": "Added a 400Hz lowpass for the thud, 2kHz highpass for gravel, wet granular noise with slow attack, short 0.3s wet reverb, and LFO pitch modulation for the non-repetitive gravel texture, plus DC offset removal.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 291 Hz (L/M/H 89%/7%/3%) vs target 'broadband'. Fix: broadband needs energy in all three bands; mid (250–2500 Hz) is 7%, needs ≥15%; high (>2500 Hz) is 3%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 7675,
+          "verifyMs": 437,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Combined a heavy sub-impact thud for boot weight, dense crackle and granular noise bursting through a bandpass filter for wet shifting gravel, and brown noise with a lowpass envelope for the leather creak.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Footstep on fresh snow"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "note": "Repair API error; previous best candidate preserved."
+        },
+        {
+          "iteration": 3,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 4194 Hz (L/M/H 0%/8%/92%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 8%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 5445,
+          "verifyMs": 59,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Added a 400Hz lowpass for the thud, 2kHz highpass for gravel, wet granular noise with slow attack, short 0.3s wet reverb, and LFO pitch modulation for the non-repetitive gravel texture, plus DC offset removal.",
+          "autoFixes": [
+            "LFO 'lfo_grav' now modulates 'gain' (granular_burst has no 'detune')",
+            "Macro 'Boot Weight': dropped 'thud.strikeLevel' (no such numeric parameter on sub_impact)",
+            "Removed macro 'Boot Weight' (no valid targets left)"
+          ],
+          "fallbacks": [],
+          "clamps": [],
+          "note": "Adopted Critic refinement (verified against Gates A–D)."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A short, sharp synthetic tap or glitchy click.",
+        "blindTags": [
+          "synthetic",
+          "glitchy",
+          "tap",
+          "click",
+          "short"
+        ],
+        "blindConfidence": 0.9,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The sound lacks the low-frequency weight and texture of a heavy boot, and misses the characteristic crunch, shifting, and liquid transient of wet gravel. It is perceived as a dry synthetic impulse rather than a physical impact.",
+        "dspFixes": [
+          "Add a low-pass filter at 400Hz for the 'thud' and a high-pass filter at 2kHz for gravel texture",
+          "Layer a granular noise generator with a slow attack to simulate shifting rocks",
+          "Apply a short, wet reverb (0.3s decay) to simulate the 'wet' quality",
+          "Increase amplitude of low-frequency components for the impact weight",
+          "Introduce random pitch modulation to the noise floor to capture the non-repetitive nature of gravel"
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.1-flash-lite",
+        "latencyMs": 6408,
+        "triggeredRefinement": true,
+        "refinementAdopted": true
+      }
+    },
+    {
+      "id": "f02",
+      "category": "foley",
+      "prompt": "Glass marble dropping and bouncing twice on ceramic tile",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.1-flash-lite",
+      "latencyMs": 40903,
+      "iteration1Pass": true,
+      "finalPass": true,
+      "repairCount": 0,
+      "targetSource": "rule",
+      "ruleId": "glass",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Used modal resonators for the glass impact. Ceramic tile high-frequency resonance is emulated with high base frequencies. Three separate resonator nodes capture the primary drop and two subsequent bounces with decreasing frequency and amplitude.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 3925,
+          "verifyMs": 49,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Used modal resonators for the glass impact. Ceramic tile high-frequency resonance is emulated with high base frequencies. Three separate resonator nodes capture the primary drop and two subsequent bounces with decreasing frequency and amplitude.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: No object generated: could not parse the response.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Platformer character jump",
+            "Wooden chess piece placed on a marble board"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "B"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 7.6 dBFS, 0.19% samples at full scale). Source levels: drop_impact=0.40, glass_osc=0.50, tile_noise=0.40, bounce_1=0.40, bounce_2=0.40. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ],
+          "latencyMs": 5037,
+          "verifyMs": 35,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Added a high-frequency sine oscillator and shaped noise burst filtered through a bandpass filter to recreate the crisp glass-on-tile clink. Included a high-shelf boost for glass clarity, sequential bounce nodes with decreasing intervals and amplitudes, and a DC block filter.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A short digital pop or blip sound.",
+        "blindTags": [
+          "synthesized",
+          "electronic",
+          "blip",
+          "pop",
+          "short"
+        ],
+        "blindConfidence": 0.9,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a generic short digital pop rather than a hard glass marble bouncing on a hard ceramic surface. It lacks the high-frequency metallic or glassy clink, the precise rhythm of multiple impacts with decreasing intervals, and the crisp high-end transient characteristic of glass on tile.",
+        "dspFixes": [
+          "Add a high-pitched oscillator (sine wave around 2000Hz-3500Hz) with a very fast pitch drop and short decay to emulate the glass impact.",
+          "Increase noise burst intensity with a sharp bandpass filter around 4000Hz to 6000Hz for the ceramic tile surface strike.",
+          "Implement a multi-tap delay or repeated triggered envelope sequence with decreasing amplitude and exponentially shorter time intervals to simulate the bouncing physics of a marble.",
+          "Add a subtle high-shelf boost above 5kHz for extra glass clarity and crispness."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 3874,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "f03",
+      "category": "foley",
+      "prompt": "Old iron cellar door slamming shut in a concrete hallway",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "latencyMs": 31781,
+      "iteration1Pass": false,
+      "finalPass": true,
+      "repairCount": 2,
+      "targetSource": "rule",
+      "ruleId": "door",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "clipping"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 3.8 dBFS, 0.13% samples at full scale). Source levels: impact_sub=0.90, clank_modal=0.75, iron_noise=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ]
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 184 Hz (L/M/H 91%/9%/0%) vs target 'mid'. Fix: needs centroid 300–4000 Hz: raise low sources into the mids (about 500–2000 Hz)."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Lengthened envelope decays and modal resonator ring times to extend the active sound duration to ~1.6 seconds, fitting the cellar door slam acoustic target.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "B",
+            "C"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 3.8 dBFS, 0.13% samples at full scale). Source levels: impact_sub=0.90, clank_modal=0.75, iron_noise=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive.",
+            "Gate C FAIL: spectral centroid 184 Hz (L/M/H 91%/9%/0%) vs target 'mid'. Fix: needs centroid 300–4000 Hz: raise low sources into the mids (about 500–2000 Hz)."
+          ],
+          "latencyMs": 3852,
+          "verifyMs": 79,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Created an old heavy cellar door slam by combining a deep sub_impact for the thud, a metallic modal_resonator for the iron clank, and pink noise filtered through a lowpass filter and large reverb to simulate a booming concrete hallway tail.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "recipes": [],
+          "clamps": [
+            "iron_noise.density: 0.8 → 1"
+          ]
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.09 s vs target 0.2–3 s. Fix: lengthen envelopes/decays or durationSec; aim for about 1.60 s of audible sound (counted until it falls 40 dB below peak)."
+          ],
+          "latencyMs": 5884,
+          "verifyMs": 60,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Reduced overall gain levels to eliminate clipping. Shifted modal resonator base frequency into the mid-range (550Hz) and added a highpass filter at 350Hz to ensure spectral content sits in the target 'mid' range as requested. Shortened envelope release for a tighter, more realistic slam.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 3289,
+          "verifyMs": 76,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Lengthened envelope decays and modal resonator ring times to extend the active sound duration to ~1.6 seconds, fitting the cellar door slam acoustic target.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 133 Hz (L/M/H 94%/5%/1%) vs target 'mid'. Fix: needs centroid 300–4000 Hz: raise low sources into the mids (about 500–2000 Hz)."
+          ],
+          "latencyMs": 3075,
+          "verifyMs": 67,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Replaced sci-fi components with low-freq impact and high-Q bandpass resonance. Reverb damping set low to mimic concrete absorption. Envelope sharpened for door slamming effect.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A futuristic arcade jump or laser power-up sound effect.",
+        "blindTags": [
+          "synthesized",
+          "robotic",
+          "electronic",
+          "arcade",
+          "sci-fi"
+        ],
+        "blindConfidence": 0.85,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a high-pitched sci-fi laser or futuristic jump effect rather than a heavy iron cellar door. It lacks the deep low-end thud, metallic reverberation, and heavy concrete acoustic resonance specified in the prompt.",
+        "dspFixes": [
+          "Add a low-frequency oscillator or sub-bass thud node around 60-80 Hz for the initial impact weight.",
+          "Introduce a bandpass filter with high resonance to simulate heavy metallic resonant frequencies of an iron door.",
+          "Apply a large room or concrete corridor convolution reverb to emulate the hallway acoustics.",
+          "Adjust the envelope to ensure a sharp initial transient followed by a dense metallic clatter tail rather than a rising sci-fi pitch."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 5856,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "f04",
+      "category": "foley",
+      "prompt": "Brass coin spinning down to a flat settle on a wooden table",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.1-flash-lite",
+      "latencyMs": 61290,
+      "iteration1Pass": false,
+      "finalPass": true,
+      "repairCount": 2,
+      "targetSource": "rule",
+      "ruleId": "metal_hit",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 615 Hz (L/M/H 38%/58%/4%) vs target 'bright'. Fix: needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Implemented a bandpass-filtered sawtooth with exponential frequency drop for the spinning coin. Added granular clatter noise at the end transition to simulate settling, followed by a low-frequency modal resonator for the wooden table surface impact. Added DC offset protection filter.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 615 Hz (L/M/H 38%/58%/4%) vs target 'bright'. Fix: needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers."
+          ],
+          "latencyMs": 3194,
+          "verifyMs": 42,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Combined a sawtooth oscillator for the rotating metallic hum with modal resonators to simulate the wooden table impact. Added crackle noise for the metallic clatter during the spin, transitioning to a sudden stop.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Retro game coin pickup",
+            "Wooden chess piece placed on a marble board"
+          ],
+          "clamps": [
+            "coin_clatter.density: 0.7 → 1"
+          ]
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: flatness 0.40 vs target character 'tonal'. Fix: reduce noise sources, add tonal partials."
+          ],
+          "latencyMs": 4003,
+          "verifyMs": 43,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Raised oscillator base freq and added white noise to meet bright spectral target. Replaced static oscillator with freq-dropping envelope to simulate spinning down. Added highpass filter for clarity and to remove DC offset.",
+          "autoFixes": [
+            "Macro 'Spin Velocity': 'spin_osc.frequency' → 'spin_osc.freqStart'",
+            "Macro 'Table Hardness': 'table_wood.gain' → 'table_wood.level'",
+            "Macro 'Surface Grit': 'coin_clatter.gain' → 'coin_clatter.level'",
+            "Macro 'Room Ambience': 'verb.gain' → 'verb.wetMix'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 5872,
+          "verifyMs": 29,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Replaced the noise clatter source with a harmonic sine oscillator to increase tonal character, satisfying the flatness diagnostic while maintaining the brass coin spinning pitch contour.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "critic-refine",
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 3496,
+          "verifyMs": 34,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Implemented a bandpass-filtered sawtooth with exponential frequency drop for the spinning coin. Added granular clatter noise at the end transition to simulate settling, followed by a low-frequency modal resonator for the wooden table surface impact. Added DC offset protection filter.",
+          "autoFixes": [
+            "Macro 'Decay Rate': dropped 'spin_osc.peakGain' (no such numeric parameter on oscillator)",
+            "Removed macro 'Decay Rate' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Adopted Critic refinement (verified against Gates A–D)."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A high-pitched, metallic yelp or squeal with a sharp and sudden attack.",
+        "blindTags": [
+          "high-pitched",
+          "metallic",
+          "synthetic",
+          "sharp",
+          "squeal",
+          "abrupt"
+        ],
+        "blindConfidence": 0.85,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a single high-pitched synthetic squeal or yelp rather than a spinning coin that wobbles, decelerates, and flatly settles with a wooden impact.",
+        "dspFixes": [
+          "Add a frequency modulation or amplitude modulation oscillator to simulate the wobbling frequency drop of a spinning coin decelerating.",
+          "Introduce a bandpass filter with a sweeping frequency to mimic the acoustic resonance changes as the coin tilts and spins slower.",
+          "Append a series of short, closely spaced metallic transient impulses at the end to simulate the rapid clattering before the final flat settle.",
+          "Add a short low-shelf wood knock impact sound at the very end for the final flat settle on the table."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 4382,
+        "triggeredRefinement": true,
+        "refinementAdopted": true
+      }
+    },
+    {
+      "id": "f05",
+      "category": "foley",
+      "prompt": "Small pebble splashing into a deep stone well",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "latencyMs": 49440,
+      "iteration1Pass": false,
+      "finalPass": true,
+      "repairCount": 3,
+      "targetSource": "rule",
+      "ruleId": "water",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "clipping"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 1.0 dBFS, 0.01% samples at full scale). Source levels: drip=0.50, well_resonator=0.40, splash_noise=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ]
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Reduced source peak gains and feedback to eliminate clipping and headroom violations while preserving the splashing pebble character.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "B"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 1.0 dBFS, 0.01% samples at full scale). Source levels: drip=0.50, well_resonator=0.40, splash_noise=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ],
+          "latencyMs": 4927,
+          "verifyMs": 57,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Created a small pebble splash using a high-pitched falling sine drip and a brief pink noise burst for impact, routed into a low modal resonator for the deep stone well body, and finished with a long cavernous reverb and echo feedback loop.",
+          "autoFixes": [
+            "Macro 'Pebble Size': dropped 'splash_noise.peakGain' (no such numeric parameter on noise)"
+          ],
+          "fallbacks": [],
+          "recipes": [
+            "Wooden chess piece placed on a marble board"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "B"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 1.0 dBFS, 0.01% samples at full scale). Source levels: drip=0.50, well_resonator=0.40, splash_noise=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ],
+          "latencyMs": 4099,
+          "verifyMs": 53,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Reduced source peakGain across all active generator nodes to eliminate clipping while maintaining the resonant well and splash character.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": false,
+          "failedGates": [
+            "B"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 1.0 dBFS, 0.01% samples at full scale). Source levels: drip=0.50, well_resonator=0.40, splash_noise=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ],
+          "latencyMs": 3666,
+          "verifyMs": 52,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Reduced peakGain on source nodes to solve clipping. Re-aligned connections to master via reverb-echo chain.",
+          "autoFixes": [
+            "Macro 'Well Depth': 'well_resonator.frequency' → 'well_resonator.baseFreq'",
+            "Macro 'Well Depth': 'well_verb.gain' → 'well_verb.wetMix'",
+            "Macro 'Pebble Size': 'drip.frequency' → 'drip.freqStart'",
+            "Macro 'Cavern Echo': 'echo.gain' → 'echo.wetMix'",
+            "Macro 'Room Size': 'well_verb.gain' → 'well_verb.wetMix'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "repair",
+          "repairAttempt": 3,
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 3962,
+          "verifyMs": 58,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Reduced source peak gains and feedback to eliminate clipping and headroom violations while preserving the splashing pebble character.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": []
+        },
+        {
+          "iteration": 5,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: attack 312 ms but target is 'transient'. Fix: use attackSec ≤ 0.005 and a sharp source (sub_impact/strike)."
+          ],
+          "latencyMs": 4356,
+          "verifyMs": 80,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Replaced synthetic oscillator with a bandpass-filtered noise burst for a natural splash onset. Added a high-feedback, low-pass filtered delay and long reverb to simulate the acoustic properties of a deep stone well. The highpass filter at 30Hz handles any DC offset.",
+          "autoFixes": [
+            "Macro 'Splash Size': 'impact_filter.frequency' → 'impact_filter.freqStart'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A futuristic ray gun or laser blast with a synthetic, whirring oscillation.",
+        "blindTags": [
+          "laser",
+          "sci-fi",
+          "synthetic",
+          "ray gun",
+          "weapon",
+          "futuristic",
+          "zaps",
+          "electronic"
+        ],
+        "blindConfidence": 0.95,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a synthetic sci-fi laser blast or ray gun rather than a natural water splash in a deep well. It completely misses the high-frequency plop of a pebble and the deep, reverberant acoustic resonance of a stone well.",
+        "dspFixes": [
+          "Replace the primary saw/square oscillator laser sweep with a short, high-frequency filtered noise burst to simulate the pebble impact.",
+          "Add a high-resonance bandpass filter sweeping quickly downward to mimic the initial water entry plop.",
+          "Introduce a large convolver reverb or long feedback delay node with a lowpass filter to simulate the acoustic echo of a deep stone well.",
+          "Remove the synthetic pitch-decay oscillator that gives it the sci-fi laser ray gun character."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 8223,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "f06",
+      "category": "foley",
+      "prompt": "Dry autumn twigs snapping underfoot in a quiet forest",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-flash-lite-latest",
+      "latencyMs": 51564,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 3,
+      "targetSource": "llm",
+      "ruleId": null,
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "duration",
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.17 s vs target 0.3–1.5 s. Fix: lengthen envelopes/decays or durationSec; aim for about 0.90 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 11041 Hz (L/M/H 1%/8%/91%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 1%, needs ≥5%; mid (250–2500 Hz) is 8%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 3282 Hz (L/M/H 0%/57%/43%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate C FAIL: spectral centroid 3282 Hz (L/M/H 0%/57%/43%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+      ],
+      "designNotes": "Extended sub-bass and noise layer decays to meet active duration requirements and introduced a lowshelf filter on the brown noise to populate the sub-250 Hz band for a true broadband spectrum.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.17 s vs target 0.3–1.5 s. Fix: lengthen envelopes/decays or durationSec; aim for about 0.90 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 11041 Hz (L/M/H 1%/8%/91%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 1%, needs ≥5%; mid (250–2500 Hz) is 8%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 5077,
+          "verifyMs": 37,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Layered granular crackle bursts with a sharp biquad-filtered noise snap and a wooden modal resonator core to simulate brittle snapping wood underfoot, finished with a short forest reverb tail.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "recipes": [],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 3498 Hz (L/M/H 0%/39%/61%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 6670,
+          "verifyMs": 32,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Added a sub_impact low-end layer and pink noise mid-range bed to ensure proper spectral distribution across low, mid, and high bands, and lengthened decays to achieve the target duration.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 0.8–2 s. Fix: the sources stop early (the longest, 'noise_body', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 1.40 s; aim for about 1.40 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 3375 Hz (L/M/H 0%/47%/52%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 8475,
+          "verifyMs": 46,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Added a lowpass filter node dedicated to the sub_impact to capture low energy (<250 Hz) and fully satisfy the broadband spectral requirement.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "repair",
+          "repairAttempt": 3,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 3282 Hz (L/M/H 0%/57%/43%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 5879,
+          "verifyMs": 81,
+          "provider": "google",
+          "modelId": "gemini-flash-lite-latest",
+          "designNotes": "Extended sub-bass and noise layer decays to meet active duration requirements and introduced a lowshelf filter on the brown noise to populate the sub-250 Hz band for a true broadband spectrum.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-3.1-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 5,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: attack 74 ms but target is 'transient'. Fix: use attackSec ≤ 0.005 and a sharp source (sub_impact/strike).",
+            "Gate C FAIL: spectral centroid 2528 Hz (L/M/H 0%/61%/39%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass.",
+            "Gate C FAIL: flatness 0.01 vs target character 'percussive'. Fix: use a short transient with fast decay."
+          ],
+          "latencyMs": 5445,
+          "verifyMs": 46,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Replaced synthetic oscillators with white/pink noise and granular bursts, added high-pass (1000Hz) and low-pass (8000Hz) filters to create organic woody twig snaps, and added subtle reverb for a quiet forest space.",
+          "autoFixes": [
+            "Macro 'Twig Size': 'hp_filter.frequency' → 'hp_filter.freqStart'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A futuristic electronic ping or laser blip sound",
+        "blindTags": [
+          "electronic",
+          "synthetic",
+          "futuristic",
+          "scifi",
+          "ping",
+          "blip"
+        ],
+        "blindConfidence": 0.85,
+        "score": 2,
+        "blindMatch": false,
+        "gapDiagnosis": "The rendered audio sounds entirely like a synthetic sci-fi laser blip rather than organic twigs snapping. It lacks the broadband crackle, multiple random micro-impacts, and woody texture needed for footsteps in a forest.",
+        "dspFixes": [
+          "Replace synthetic oscillator with a white/pink noise generator shaped by very short, fast exponential envelopes to create crackle impulses.",
+          "Add a high-pass filter around 1000Hz and a low-pass filter around 8000Hz to shape the woody snap frequencies.",
+          "Use a series of randomized trigger intervals to generate multiple staggered twig snaps simulating footsteps.",
+          "Add a very subtle convolutional or algorithmic room impulse response to give the quiet forest spatial depth."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 4512,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "u01",
+      "category": "ui",
+      "prompt": "Crisp tactile mechanical switch click for a toggle button",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "latencyMs": 26198,
+      "iteration1Pass": false,
+      "finalPass": true,
+      "repairCount": 1,
+      "targetSource": "rule",
+      "ruleId": "click_ui",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 10968 Hz (L/M/H 1%/12%/87%) vs target 'mid'. Fix: needs centroid 300–4000 Hz: lower bright layers or filter cutoffs to about 1–3 kHz."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Fixed spectral centroid by shifting white noise to pink noise, lowering overall filter center frequencies into the 1-3 kHz range to match the mid spectral target.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 10968 Hz (L/M/H 1%/12%/87%) vs target 'mid'. Fix: needs centroid 300–4000 Hz: lower bright layers or filter cutoffs to about 1–3 kHz."
+          ],
+          "latencyMs": 3398,
+          "verifyMs": 3,
+          "provider": "google",
+          "modelId": "gemini-flash-lite-latest",
+          "designNotes": "Created a crisp toggle click using white noise burst for initial tactile snap, paired with a short pitched triangle oscillator sweep through a bandpass filter to give it realistic mechanical resonance.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-3.1-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 5161,
+          "verifyMs": 3,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Fixed spectral centroid by shifting white noise to pink noise, lowering overall filter center frequencies into the 1-3 kHz range to match the mid spectral target.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 10612 Hz (L/M/H 0%/12%/88%) vs target 'mid'. Fix: needs centroid 300–4000 Hz: lower bright layers or filter cutoffs to about 1–3 kHz."
+          ],
+          "latencyMs": 4897,
+          "verifyMs": 2,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Added a 1200Hz highpass filter to remove low-end rumble, a 5ms white noise burst for initial plastic snap, a high-Q bandpass at 4.5kHz for spring tension, and tightened envelope decay under 40ms.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": [
+            "click_env.attackSec: 0.001 → 0.001"
+          ],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A synthetic robotic click and chirp sound effect",
+        "blindTags": [
+          "robotic",
+          "synthetic",
+          "electronic",
+          "click",
+          "chirp",
+          "glitchy",
+          "short"
+        ],
+        "blindConfidence": 0.95,
+        "score": 6,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a synthetic robotic chirp rather than a realistic mechanical toggle switch click. It lacks the crisp physical contact transients and high-frequency spring tension associated with tactile switches.",
+        "dspFixes": [
+          "Add a high-pass filter at 1200 Hz to remove muddy low-end electronic rumble.",
+          "Introduce a very short white noise burst node (duration 5ms) shaped with a fast exponential decay envelope for the initial mechanical plastic snap.",
+          "Add a metallic resonant bandpass filter around 4.5 kHz with high Q to simulate the toggle spring tension.",
+          "Shorten the overall amplitude envelope decay time to under 40 milliseconds for a tighter click."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 4821,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "u02",
+      "category": "ui",
+      "prompt": "Warm two-note success chime for completing a level",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-flash-lite-latest",
+      "latencyMs": 58809,
+      "iteration1Pass": false,
+      "finalPass": true,
+      "repairCount": 1,
+      "targetSource": "rule",
+      "ruleId": "chime",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 608 Hz (L/M/H 0%/100%/0%) vs target 'bright'. Fix: needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Repaired spectral brightness to satisfy Gate C by raising oscillator frequencies and waveform overtone content.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 608 Hz (L/M/H 0%/100%/0%) vs target 'bright'. Fix: needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers."
+          ],
+          "latencyMs": 5308,
+          "verifyMs": 26,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Created a warm, inviting two-note success chime using a sine and a triangle oscillator combined with soft envelopes, gentle filtering, and lush reverb.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "recipes": [
+            "Game over jingle, four falling notes",
+            "Sci-fi UI confirmation chime"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 7022,
+          "verifyMs": 11,
+          "provider": "google",
+          "modelId": "gemini-flash-lite-latest",
+          "designNotes": "Repaired spectral brightness to satisfy Gate C by raising oscillator frequencies and waveform overtone content.",
+          "autoFixes": [
+            "Macro 'Pitch': 'osc1.frequency' → 'osc1.freqStart'",
+            "Macro 'Brightness': 'osc1.frequency' → 'osc1.freqStart'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-3.1-flash-lite: Model request timed out."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 590 Hz (L/M/H 0%/100%/0%) vs target 'bright'. Fix: needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers."
+          ],
+          "latencyMs": 2540,
+          "verifyMs": 33,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Converted to dual sine oscillators (root and major third) for a melodic chime. Added a 1500Hz lowpass filter to remove harshness and a reverb node to provide space. Applied a smooth 0.8s exponential decay for a resonant success sound.",
+          "autoFixes": [
+            "Macro 'MasterGain': 'osc1.gain' → 'osc1.level'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A sharp digital chime or notification alert",
+        "blindTags": [
+          "digital",
+          "chime",
+          "synthetic",
+          "sharp",
+          "alert"
+        ],
+        "blindConfidence": 0.95,
+        "score": 6,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a sharp, harsh digital notification rather than a warm, two-note success chime. It lacks the harmonic richness, sustained decay, and dual-pitch melodic interval associated with a satisfying level-up cue.",
+        "dspFixes": [
+          "Add a second oscillator tuned to a harmonic interval (e.g., a major third or fifth higher) to create the two-note success melody.",
+          "Apply a lowpass filter with a cutoff around 1500Hz to remove harsh digital high frequencies and produce a warmer tone.",
+          "Adjust the gain envelope with a smoother exponential decay of 0.8 seconds to give the chime a pleasant resonance.",
+          "Add a subtle stereo convolver reverb node to give the chime depth and warmth."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 4056,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "u03",
+      "category": "ui",
+      "prompt": "Soft muted error thud when an invalid action is blocked",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "latencyMs": 59874,
+      "iteration1Pass": true,
+      "finalPass": true,
+      "repairCount": 0,
+      "targetSource": "llm",
+      "ruleId": null,
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Created a soft muted error thud using a sub_impact generator combined with a low-passed triangle oscillator and a brief pink noise transient click. Passed through a lowpass filter and envelope to ensure a short, punchy, and non-fatiguing feedback sound.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 4582,
+          "verifyMs": 7,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Created a soft muted error thud using a sub_impact generator combined with a low-passed triangle oscillator and a brief pink noise transient click. Passed through a lowpass filter and envelope to ensure a short, punchy, and non-fatiguing feedback sound.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "recipes": [],
+          "clamps": []
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A short, synthetic chirp with a robotic and glitchy texture.",
+        "blindTags": [
+          "synthetic",
+          "robotic",
+          "glitchy",
+          "chirp",
+          "short",
+          "electronic"
+        ],
+        "blindConfidence": 0.95,
+        "score": 5,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a high-pitched synthetic chirp instead of a soft muted error thud. It lacks the low-frequency weight and muffled transient required for a blocked action sound.",
+        "dspFixes": [
+          "Lower the oscillator frequency to a sub-bass range around 80Hz to 120Hz for a heavier thud.",
+          "Add a lowpass filter with a cutoff around 400Hz to mute the high-frequency chirping texture.",
+          "Shorten the amplitude envelope decay time for a quicker, punchier thud transient.",
+          "Introduce a slight pitch drop envelope on the oscillator to simulate a descending thud impact."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 3279,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "u04",
+      "category": "ui",
+      "prompt": "Bright crystalline notification ping with subtle stereo sparkle",
+      "ok": false,
+      "error": "GENERATION_FAILED: Model request timed out.",
+      "latencyMs": 52010,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 0,
+      "targetSource": "none",
+      "ruleId": null,
+      "iteration1Gates": [],
+      "finalGates": [],
+      "failedDiagnostics": [
+        "Model request timed out."
+      ],
+      "trace": [],
+      "critic": null
+    },
+    {
+      "id": "u05",
+      "category": "ui",
+      "prompt": "Quick airy swoosh for dismissing a mobile card",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.5-flash-lite",
+      "latencyMs": 65052,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 3,
+      "targetSource": "rule",
+      "ruleId": "whoosh",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "attack",
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: attack 71 ms but target is 'swell'. Fix: lengthen attackSec to about 0.3–0.6 s (passes above 180 ms).",
+            "Gate C FAIL: spectral centroid 2971 Hz (L/M/H 0%/58%/42%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 10370 Hz (L/M/H 0%/10%/90%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 10%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate C FAIL: spectral centroid 10370 Hz (L/M/H 0%/10%/90%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 10%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+      ],
+      "designNotes": "Extended duration and added proper low/mid bands with sub_impact and pink noise plus a slow swell attack to meet broadband and envelope duration targets.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: attack 71 ms but target is 'swell'. Fix: lengthen attackSec to about 0.3–0.6 s (passes above 180 ms).",
+            "Gate C FAIL: spectral centroid 2971 Hz (L/M/H 0%/58%/42%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 3475,
+          "verifyMs": 13,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Designed a bandpass-filtered white noise burst with a fast envelope to simulate a physical swipe. Increased high-frequency content to feel responsive and 'clean'. Used a short decay and minimal reverb to ensure the sound does not linger or clutter the UI feedback.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: Model request timed out.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 2311 Hz (L/M/H 0%/70%/30%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 6989,
+          "verifyMs": 14,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Lengthened attack to swell class and added a low brown noise bed for broadband spectral content with a DC block filter.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.13 s vs target 0.3–3 s. Fix: lengthen envelopes/decays or durationSec; aim for about 1.65 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: attack 18 ms but target is 'swell'. Fix: lengthen attackSec to about 0.3–0.6 s (passes above 180 ms).",
+            "Gate C FAIL: spectral centroid 10524 Hz (L/M/H 0%/10%/90%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 10%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 3314,
+          "verifyMs": 6,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Added sub_impact to provide low-end weight and pink noise for mid-range consistency to satisfy broadband requirements. Used short attack and decay to ensure the quick swipe feel.",
+          "autoFixes": [
+            "Macro 'Air': dropped 'noise_white.peakGain' (no such numeric parameter on noise)",
+            "Macro 'Thump': dropped 'sub_thump.peakGain' (no such numeric parameter on sub_impact)",
+            "Removed macro 'Air' (no valid targets left)",
+            "Removed macro 'Thump' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "repair",
+          "repairAttempt": 3,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 10370 Hz (L/M/H 0%/10%/90%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 10%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 4048,
+          "verifyMs": 18,
+          "provider": "google",
+          "modelId": "gemini-3.5-flash-lite",
+          "designNotes": "Extended duration and added proper low/mid bands with sub_impact and pink noise plus a slow swell attack to meet broadband and envelope duration targets.",
+          "autoFixes": [],
+          "fallbacks": [],
+          "clamps": []
+        },
+        {
+          "iteration": 5,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "B",
+            "C"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: abrupt ending, last 15 ms only -0.1 dB below active RMS (render is 0.20 s). Fix: increase durationSec, shorten release/decay, or end sources earlier.",
+            "Gate C FAIL: active duration 0.20 s vs target 0.3–3 s. Fix: the render is only 0.20 s long: raise patch durationSec to about 2.05 s and lengthen the sources to match; aim for about 1.65 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: attack 46 ms but target is 'swell'. Fix: lengthen attackSec to about 0.3–0.6 s (passes above 180 ms).",
+            "Gate C FAIL: spectral centroid 4586 Hz (L/M/H 0%/24%/76%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 5587,
+          "verifyMs": 4,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Replaced the metallic sub-thump and shelf filter with a bandpass-filtered white noise burst. The bandpass filter sweeps from 2k to 6kHz to mimic a physical 'swoosh'. Added a panning node with a 0 to 0.5 range to simulate horizontal movement. Highpass filter added at 30Hz to ensure DC cleanliness.",
+          "autoFixes": [
+            "Macro 'SweepStart': dropped 'bandpass_filter.attackSec' (no such numeric parameter on biquad_filter)",
+            "Macro 'SweepEnd': dropped 'bandpass_filter.decaySec' (no such numeric parameter on biquad_filter)",
+            "Macro 'Level': dropped 'noise_source.peakGain' (no such numeric parameter on noise)",
+            "Removed macro 'SweepStart' (no valid targets left)",
+            "Removed macro 'SweepEnd' (no valid targets left)",
+            "Removed macro 'Level' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A sharp electronic zap or chime with a bright metallic ping.",
+        "blindTags": [
+          "electronic",
+          "sharp",
+          "chime",
+          "metallic",
+          "ping",
+          "synthetic",
+          "bright"
+        ],
+        "blindConfidence": 0.95,
+        "score": 5,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio sounds like a sharp electronic chime or ping rather than an airy swoosh. It lacks the filtered noise sweep and smooth panning envelope characteristic of a UI card dismissal gesture.",
+        "dspFixes": [
+          "Add a filtered white noise generator with a bandpass filter swept rapidly from 2000Hz to 6000Hz for the airy swoosh texture.",
+          "Apply an exponential gain envelope to the noise source with a total duration of 150ms to 200ms.",
+          "Reduce the resonance (Q) of the filter to avoid harsh metallic ringing.",
+          "Incorporate a gentle stereo pan sweep from center to slightly right to simulate motion."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 6989,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "u06",
+      "category": "ui",
+      "prompt": "Subtle double-tap confirmation blip for a smartwatch",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-flash-lite-latest",
+      "latencyMs": 52898,
+      "iteration1Pass": false,
+      "finalPass": true,
+      "repairCount": 1,
+      "targetSource": "rule",
+      "ruleId": "chime",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "duration"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.11 s vs target 0.25–3.5 s. Fix: lengthen envelopes/decays or durationSec; aim for about 1.88 s of audible sound (counted until it falls 40 dB below peak)."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Lengthened envelope decay and release stages to meet the active duration target of ~1.88s while preserving the short smartwatch double-tap confirmation character.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.11 s vs target 0.25–3.5 s. Fix: lengthen envelopes/decays or durationSec; aim for about 1.88 s of audible sound (counted until it falls 40 dB below peak)."
+          ],
+          "latencyMs": 5122,
+          "verifyMs": 10,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Created a clean, haptic smartwatch double-tap blip using two short FM operator ticks spaced precisely apart with an optional tiny noise transient layer to simulate a tactile click.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Wooden chess piece placed on a marble board",
+            "Sci-fi UI confirmation chime"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 6061,
+          "verifyMs": 30,
+          "provider": "google",
+          "modelId": "gemini-flash-lite-latest",
+          "designNotes": "Lengthened envelope decay and release stages to meet the active duration target of ~1.88s while preserving the short smartwatch double-tap confirmation character.",
+          "autoFixes": [
+            "Macro 'Space': dropped 'filt.wetMix' (no such numeric parameter on biquad_filter)",
+            "Removed macro 'Space' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-3.1-flash-lite: Model request timed out."
+          ],
+          "clamps": []
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A bright, melodic chime or bell ding, followed by a slight resonant fade.",
+        "blindTags": [
+          "chime",
+          "bell",
+          "ding",
+          "melodic",
+          "bright",
+          "synthetic",
+          "short"
+        ],
+        "blindConfidence": 0.95,
+        "score": 8,
+        "blindMatch": true,
+        "gapDiagnosis": "The audio successfully captures a short, pleasant electronic chime, which matches the modern aesthetic of a smartwatch notification. However, it currently sounds like a single chime rather than a distinct 'double-tap' confirmation sound.",
+        "dspFixes": [
+          "Duplicate the oscillator and envelope trigger sequence to create a rapid two-tone sequence separated by roughly 60 milliseconds.",
+          "Lower the pitch of the second tap slightly (e.g., a major second higher or lower) to simulate a natural dual-tone confirmation cue.",
+          "Shorten the release envelope slightly on both notes to make the blip crisper and more suitable for a wearable device."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.5-flash-lite",
+        "latencyMs": 5962
+      }
+    },
+    {
+      "id": "s01",
+      "category": "scifi",
+      "prompt": "Handheld plasma blaster shot with metallic cooling hiss",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-2.5-flash",
+      "latencyMs": 84815,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 3,
+      "targetSource": "rule",
+      "ruleId": "laser",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "character"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: flatness 0.50 vs target character 'tonal'. Fix: reduce noise sources, add tonal partials."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "clipping"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 3.2 dBFS, 0.11% samples at full scale). Source levels: impact=0.60, plasma_osc=0.50, hiss=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ]
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate B FAIL: clipping (peak 3.2 dBFS, 0.11% samples at full scale). Source levels: impact=0.60, plasma_osc=0.50, hiss=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+      ],
+      "designNotes": "Fixed clipping by reducing source gain levels, added a fast sub_impact strike for strict transient attack, and raised oscillator and hiss frequencies/filters to achieve bright spectral class.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: flatness 0.50 vs target character 'tonal'. Fix: reduce noise sources, add tonal partials."
+          ],
+          "latencyMs": 18647,
+          "verifyMs": 283,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Combined FM synthesis for the sharp energetic plasma projectile with an independent noise generator through a waveshaper to simulate the rapid cooling hiss. Used a shared envelope and reverb to glue the transient impact and the lingering thermal dissipation.",
+          "autoFixes": [
+            "Macro 'Hiss Decay': 'hiss.decaySec' → 'hiss.durationSec'"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Retro 8-bit explosion",
+            "Laser ricochet"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: flatness 0.34 vs target character 'tonal'. Fix: reduce noise sources, add tonal partials."
+          ],
+          "latencyMs": 4075,
+          "verifyMs": 262,
+          "provider": "google",
+          "modelId": "gemini-flash-lite-latest",
+          "designNotes": "Reduced FM modulation index and noise level to ensure a cleaner tonal profile while keeping the sci-fi plasma character.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-3.1-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": false,
+          "failedGates": [
+            "B",
+            "C"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak -0.0 dBFS, 0.00% samples at full scale). Source levels: plasma_osc=0.50, plasma_fm=0.40, hiss=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive.",
+            "Gate C FAIL: attack 91 ms but target is 'transient'. Fix: use attackSec ≤ 0.005 and a sharp source (sub_impact/strike).",
+            "Gate C FAIL: spectral centroid 995 Hz (L/M/H 27%/67%/6%) vs target 'bright'. Fix: needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers."
+          ],
+          "latencyMs": 6784,
+          "verifyMs": 243,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Increased tonal content by adding an oscillator to the FM operator, moving from white noise to pink noise for a more realistic metallic hiss, and using a waveshaper on the master signal to enhance the plasma character. Re-routed signals to ensure all sources reach the master output through the reverb.",
+          "autoFixes": [
+            "Macro 'Hiss Level': dropped 'hiss.peakGain' (no such numeric parameter on noise)",
+            "Macro 'Space Size': dropped 'reverb.depth' (no such numeric parameter on reverb)",
+            "Removed macro 'Hiss Level' (no valid targets left)",
+            "Removed macro 'Space Size' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "repair",
+          "repairAttempt": 3,
+          "pass": false,
+          "failedGates": [
+            "B"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 3.2 dBFS, 0.11% samples at full scale). Source levels: impact=0.60, plasma_osc=0.50, hiss=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive."
+          ],
+          "latencyMs": 4473,
+          "verifyMs": 56,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Fixed clipping by reducing source gain levels, added a fast sub_impact strike for strict transient attack, and raised oscillator and hiss frequencies/filters to achieve bright spectral class.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 5,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "B",
+            "C"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 5.4 dBFS, 1.32% samples at full scale). Source levels: metallic_onset=0.40, plasma_fm=0.40, hiss=0.50. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive.",
+            "Gate C FAIL: flatness 0.34 vs target character 'tonal'. Fix: reduce noise sources, add tonal partials."
+          ],
+          "latencyMs": 17179,
+          "verifyMs": 129,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Added modal resonator for metallic handheld impact, FM operator for aggressive plasma attack, delayed high-pass filtered white noise hiss for cooling effect, and soft clipping waveshaper to duck and glue the tail.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Critic refinement regressed deterministic gates; kept pre-refinement verified patch."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A futuristic energy laser blast or a sci-fi weapon discharge.",
+        "blindTags": [
+          "laser",
+          "sci-fi",
+          "futuristic",
+          "blast",
+          "synthetic",
+          "high-pitched",
+          "zaps"
+        ],
+        "blindConfidence": 0.85,
+        "score": 6,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio captures the energy blast component well but lacks the mechanical, handheld quality and the metallic cooling hiss specified in the prompt. It sounds purely synthetic and electronic without the requested physical texture.",
+        "dspFixes": [
+          "Add a filtered white noise burst with a fast decay envelope at the end of the sound to simulate cooling hiss.",
+          "Layer a metallic transient (sampled impact or resonant band-pass noise) at the onset to establish a handheld, physical weapon feel.",
+          "Introduce a slight frequency modulation (FM) sweep at the beginning of the blast to provide a more aggressive plasma attack.",
+          "Adjust the compressor settings to duck the main signal slightly for the cooling hiss tail."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.1-flash-lite",
+        "latencyMs": 7736,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    },
+    {
+      "id": "s02",
+      "category": "scifi",
+      "prompt": "Energy shield powering up into a stable humming field",
+      "ok": false,
+      "error": "GENERATION_FAILED: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+      "latencyMs": 21905,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 0,
+      "targetSource": "none",
+      "ruleId": null,
+      "iteration1Gates": [],
+      "finalGates": [],
+      "failedDiagnostics": [
+        "The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+      ],
+      "trace": [],
+      "critic": null
+    },
+    {
+      "id": "s03",
+      "category": "scifi",
+      "prompt": "Spaceship airlock depressurizing with a sharp hiss and clunk",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.1-flash-lite",
+      "latencyMs": 88288,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 3,
+      "targetSource": "llm",
+      "ruleId": null,
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "duration",
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1.5–3 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.25 s; aim for about 2.25 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 10965 Hz (L/M/H 3%/5%/92%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 3%, needs ≥5%; mid (250–2500 Hz) is 5%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "duration",
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.87 s vs target 1.5–2.5 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.00 s; aim for about 2.00 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 2327 Hz (L/M/H 0%/70%/30%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate C FAIL: active duration 0.87 s vs target 1.5–2.5 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.00 s; aim for about 2.00 s of audible sound (counted until it falls 40 dB below peak).",
+        "Gate C FAIL: spectral centroid 2327 Hz (L/M/H 0%/70%/30%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+      ],
+      "designNotes": "Added white noise with sweeping lowpass filter for the hiss, and a low-frequency sub impact for the mechanical clunk. Routed both through a reverb to create spatial depth. Highpass at 30Hz ensures no DC offset issues.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1.5–3 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.25 s; aim for about 2.25 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 10965 Hz (L/M/H 3%/5%/92%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 3%, needs ≥5%; mid (250–2500 Hz) is 5%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 8502,
+          "verifyMs": 15,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Combined a white noise source passed through a high-pass filter for the escaping air hiss, layered with a sub-impact oscillator for the heavy mechanical clunk of the hatch seals locking. Envelopes are shaped to provide a sudden onset.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "recipes": [],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1.5–3 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.25 s; aim for about 2.25 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 11052 Hz (L/M/H 4%/4%/92%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 4%, needs ≥5%; mid (250–2500 Hz) is 4%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 4597,
+          "verifyMs": 121,
+          "provider": "google",
+          "modelId": "gemini-2.5-flash",
+          "designNotes": "Extended hiss duration to 2.25s and added a pink noise bed to fill out the low and mid frequency bands for proper broadband compliance while maintaining the sharp initial airlock hiss and clunk.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 3,
+          "kind": "repair",
+          "repairAttempt": 2,
+          "pass": false,
+          "failedGates": [
+            "B",
+            "C"
+          ],
+          "diagnostics": [
+            "Gate B FAIL: clipping (peak 0.4 dBFS, 0.00% samples at full scale). Source levels: hiss=0.50, pink_bed=0.50, sub_lows=0.50, clunk=0.60. Fix: lower source levels / envelope peakGain, or reduce waveshaper drive.",
+            "Gate C FAIL: active duration 0.50 s vs target 1.5–3 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.25 s; aim for about 2.25 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 11087 Hz (L/M/H 0%/3%/97%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; mid (250–2500 Hz) is 3%, needs ≥15%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 6956,
+          "verifyMs": 79,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Extended source durations to 2.25s to meet duration requirements. Added sine sub-oscillator to boost low frequency energy (sub 250Hz) and used pink noise to fill out mid-band spectrum, achieving a balanced broadband profile.",
+          "autoFixes": [
+            "Macro 'Hiss Level': dropped 'hiss.peakGain' (no such numeric parameter on noise)",
+            "Macro 'Clunk Force': dropped 'clunk.peakGain' (no such numeric parameter on sub_impact)",
+            "Removed macro 'Hiss Level' (no valid targets left)",
+            "Removed macro 'Clunk Force' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 4,
+          "kind": "repair",
+          "repairAttempt": 3,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1.5–3 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.25 s; aim for about 2.25 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 5868 Hz (L/M/H 0%/24%/76%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 5548,
+          "verifyMs": 18,
+          "provider": "google",
+          "modelId": "gemini-flash-lite-latest",
+          "designNotes": "Fixed clipping by reducing source peak gains, extended active duration to 2.25s across all layers, and added low/mid frequency content (sub lows and pink bed) to achieve a proper broadband spectral profile.",
+          "autoFixes": [
+            "Macro 'Pressure': dropped 'hiss.peakGain' (no such numeric parameter on noise)",
+            "Removed macro 'Pressure' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.",
+            "gemini-3.1-flash-lite: Model request timed out."
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 5,
+          "kind": "critic-refine",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.87 s vs target 1.5–2.5 s. Fix: the sources stop early (the longest, 'hiss', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 2.00 s; aim for about 2.00 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 2327 Hz (L/M/H 0%/70%/30%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 8662,
+          "verifyMs": 36,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Added white noise with sweeping lowpass filter for the hiss, and a low-frequency sub impact for the mechanical clunk. Routed both through a reverb to create spatial depth. Highpass at 30Hz ensures no DC offset issues.",
+          "autoFixes": [
+            "Macro 'Pressure': dropped 'hiss.peakGain' (no such numeric parameter on noise)",
+            "Macro 'SpaceSize': 'reverb.mix' → 'reverb.wetMix'",
+            "Removed macro 'Pressure' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: The model is busy right now (high demand), including the backup models. Try again in a moment, or use Zero-Key Mode.",
+            "gemini-2.5-flash: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+          ],
+          "clamps": [],
+          "note": "Adopted Critic refinement (verified against Gates A–D)."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "A synthetic laser or electronic zapping sound effect.",
+        "blindTags": [
+          "synthetic",
+          "electronic",
+          "laser",
+          "zap",
+          "sci-fi"
+        ],
+        "blindConfidence": 0.95,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The current audio sounds like a quick synthetic laser zap rather than a heavy spaceship airlock depressurizing. It lacks the sustained white noise hiss of escaping air and the deep metallic impact/clunk characteristic of a heavy bulkhead seal.",
+        "dspFixes": [
+          "Add a filtered white noise generator with a fast attack and slow exponential decay to simulate the escaping pressurized air hiss.",
+          "Insert a lowpass filter with a cutoff frequency sweeping down from 4000Hz to 800Hz during the hiss to model turbulent airflow dying down.",
+          "Add a low-frequency oscillator or pitched triangle wave thump around 60Hz with a sharp decay envelope to create the heavy mechanical clunk.",
+          "Route both noise and clunk nodes into a stereo reverb node with a short decay to place the airlock in a large metallic interior space."
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-2.5-flash",
+        "latencyMs": 11530,
+        "triggeredRefinement": true,
+        "refinementAdopted": true
+      }
+    },
+    {
+      "id": "s04",
+      "category": "scifi",
+      "prompt": "Retro arcade power-up arpeggio chirp",
+      "ok": true,
+      "provider": "google",
+      "modelId": "gemini-3.1-flash-lite",
+      "latencyMs": 30868,
+      "iteration1Pass": true,
+      "finalPass": true,
+      "repairCount": 0,
+      "targetSource": "rule",
+      "ruleId": "retro",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [],
+      "designNotes": "Created an arpeggio effect using three layered square oscillators at octave intervals, gated by a shared envelope to create the classic 'rising' 8-bit power-up feel. Simplified timing logic allows for manual frequency shifts.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": true,
+          "failedGates": [],
+          "diagnostics": [],
+          "latencyMs": 7593,
+          "verifyMs": 12,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Created an arpeggio effect using three layered square oscillators at octave intervals, gated by a shared envelope to create the classic 'rising' 8-bit power-up feel. Simplified timing logic allows for manual frequency shifts.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.",
+            "gemini-2.5-flash: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Retro 8-bit explosion",
+            "Retro game coin pickup"
+          ],
+          "clamps": []
+        }
+      ],
+      "critic": {
+        "status": "unavailable",
+        "blindSoundsLike": "A synthesized, electronic chime or notification sound with a slight tremolo effect.",
+        "blindTags": [
+          "synthesized",
+          "electronic",
+          "chime",
+          "notification",
+          "short"
+        ],
+        "message": "Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode. Gates A–D verified patch kept.",
+        "latencyMs": 22943
+      }
+    },
+    {
+      "id": "s05",
+      "category": "scifi",
+      "prompt": "Distant orbital cannon detonation echoing across steel hull",
+      "ok": true,
+      "interrupted": "Auto-repair 1/3 stopped (Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.) — kept best verified patch.",
+      "provider": "google",
+      "modelId": "gemini-3.1-flash-lite",
+      "latencyMs": 26568,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 1,
+      "targetSource": "rule",
+      "ruleId": "explosion",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral",
+            "character"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 146 Hz (L/M/H 91%/9%/0%) vs target 'broadband'. Fix: broadband needs energy in all three bands; mid (250–2500 Hz) is 9%, needs ≥15%; high (>2500 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass.",
+            "Gate C FAIL: flatness 0.00 vs target character 'noisy'. Fix: add/raise noise sources."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "spectral",
+            "character"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 146 Hz (L/M/H 91%/9%/0%) vs target 'broadband'. Fix: broadband needs energy in all three bands; mid (250–2500 Hz) is 9%, needs ≥15%; high (>2500 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass.",
+            "Gate C FAIL: flatness 0.00 vs target character 'noisy'. Fix: add/raise noise sources."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate C FAIL: spectral centroid 146 Hz (L/M/H 91%/9%/0%) vs target 'broadband'. Fix: broadband needs energy in all three bands; mid (250–2500 Hz) is 9%, needs ≥15%; high (>2500 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass.",
+        "Gate C FAIL: flatness 0.00 vs target character 'noisy'. Fix: add/raise noise sources."
+      ],
+      "designNotes": "Layered a low-frequency sub impact for the detonation energy with a brown noise pass through a hard-clipper for the metallic hull tearing. Extensive reverb simulates the vast space and metallic ringing reflections.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: spectral centroid 146 Hz (L/M/H 91%/9%/0%) vs target 'broadband'. Fix: broadband needs energy in all three bands; mid (250–2500 Hz) is 9%, needs ≥15%; high (>2500 Hz) is 0%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass.",
+            "Gate C FAIL: flatness 0.00 vs target character 'noisy'. Fix: add/raise noise sources."
+          ],
+          "latencyMs": 4505,
+          "verifyMs": 828,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Layered a low-frequency sub impact for the detonation energy with a brown noise pass through a hard-clipper for the metallic hull tearing. Extensive reverb simulates the vast space and metallic ringing reflections.",
+          "autoFixes": [
+            "Macro 'Cannon Force': dropped 'sub.peakGain' (no such numeric parameter on sub_impact)",
+            "Macro 'Hull Resonance': dropped 'noise.filterGainDb' (no such numeric parameter on noise)",
+            "Removed macro 'Cannon Force' (no valid targets left)",
+            "Removed macro 'Hull Resonance' (no valid targets left)"
+          ],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.",
+            "gemini-2.5-flash: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+          ],
+          "recipes": [
+            "Laser ricochet in a wet cave"
+          ],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+          ],
+          "note": "Repair API error; previous best candidate preserved."
+        }
+      ],
+      "critic": {
+        "status": "unavailable",
+        "blindSoundsLike": "a brief, high-pitched synthetic chime followed by a distinct metallic clank",
+        "blindTags": [
+          "synthetic",
+          "metallic",
+          "bright",
+          "percussive"
+        ],
+        "message": "Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode. Gates A–D verified patch kept.",
+        "latencyMs": 16730
+      }
+    },
+    {
+      "id": "s06",
+      "category": "scifi",
+      "prompt": "Urgent sci-fi reactor warning alarm pulse",
+      "ok": false,
+      "error": "RATE_LIMITED: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.",
+      "latencyMs": 5329,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 0,
+      "targetSource": "none",
+      "ruleId": null,
+      "iteration1Gates": [],
+      "finalGates": [],
+      "failedDiagnostics": [
+        "Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+      ],
+      "trace": [],
+      "critic": null
+    },
+    {
+      "id": "a01",
+      "category": "ambient",
+      "prompt": "Steady winter wind howling through narrow mountain rocks",
+      "ok": true,
+      "interrupted": "Auto-repair 1/3 stopped (Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.) — kept best verified patch.",
+      "provider": "google",
+      "modelId": "gemini-3.1-flash-lite",
+      "latencyMs": 29186,
+      "iteration1Pass": false,
+      "finalPass": false,
+      "repairCount": 1,
+      "targetSource": "rule",
+      "ruleId": "wind",
+      "iteration1Gates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "duration",
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1–6 s. Fix: the sources stop early (the longest, 'noise_main', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 3.50 s; aim for about 3.50 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 1470 Hz (L/M/H 0%/97%/3%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; high (>2500 Hz) is 3%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "finalGates": [
+        {
+          "gate": "A",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "B",
+          "pass": true,
+          "skipped": false,
+          "failedChecks": [],
+          "diagnostics": []
+        },
+        {
+          "gate": "C",
+          "pass": false,
+          "skipped": false,
+          "failedChecks": [
+            "duration",
+            "spectral"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1–6 s. Fix: the sources stop early (the longest, 'noise_main', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 3.50 s; aim for about 3.50 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 1470 Hz (L/M/H 0%/97%/3%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; high (>2500 Hz) is 3%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ]
+        },
+        {
+          "gate": "D",
+          "pass": true,
+          "skipped": true,
+          "failedChecks": [],
+          "diagnostics": []
+        }
+      ],
+      "failedDiagnostics": [
+        "Gate C FAIL: active duration 0.50 s vs target 1–6 s. Fix: the sources stop early (the longest, 'noise_main', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 3.50 s; aim for about 3.50 s of audible sound (counted until it falls 40 dB below peak).",
+        "Gate C FAIL: spectral centroid 1470 Hz (L/M/H 0%/97%/3%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; high (>2500 Hz) is 3%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+      ],
+      "designNotes": "Used pink noise for the air movement and a high-Q bandpass filter to simulate the resonant howling effect of wind rushing through mountain gaps. A subtle sine oscillator is added to simulate the 'whistling' quality of fast air. Resonance and frequency macros allow dynamic control over the wind's texture.",
+      "isFundamentalLimit": false,
+      "trace": [
+        {
+          "iteration": 1,
+          "kind": "generate",
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Gate C FAIL: active duration 0.50 s vs target 1–6 s. Fix: the sources stop early (the longest, 'noise_main', ends at 0.50 s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about 3.50 s; aim for about 3.50 s of audible sound (counted until it falls 40 dB below peak).",
+            "Gate C FAIL: spectral centroid 1470 Hz (L/M/H 0%/97%/3%) vs target 'broadband'. Fix: broadband needs energy in all three bands; low (<250 Hz) is 0%, needs ≥5%; high (>2500 Hz) is 3%, needs ≥5%. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass."
+          ],
+          "latencyMs": 5423,
+          "verifyMs": 78,
+          "provider": "google",
+          "modelId": "gemini-3.1-flash-lite",
+          "designNotes": "Used pink noise for the air movement and a high-Q bandpass filter to simulate the resonant howling effect of wind rushing through mountain gaps. A subtle sine oscillator is added to simulate the 'whistling' quality of fast air. Resonance and frequency macros allow dynamic control over the wind's texture.",
+          "autoFixes": [],
+          "fallbacks": [
+            "gemini-3.5-flash-lite: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode.",
+            "gemini-2.5-flash: Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+          ],
+          "recipes": [],
+          "clamps": []
+        },
+        {
+          "iteration": 2,
+          "kind": "repair",
+          "repairAttempt": 1,
+          "pass": false,
+          "failedGates": [
+            "C"
+          ],
+          "diagnostics": [
+            "Upstream provider quota or rate limit reached. Try again shortly, supply a BYOK key, or use Zero-Key Mode."
+          ],
+          "note": "Repair API error; previous best candidate preserved."
+        }
+      ],
+      "critic": {
+        "status": "ok",
+        "blindSoundsLike": "a fast, metallic clanking sound similar to a short machine cycle",
+        "blindTags": [
+          "metallic",
+          "mechanical",
+          "short",
+          "percussive",
+          "synthetic"
+        ],
+        "blindConfidence": 0.9,
+        "score": 3,
+        "blindMatch": false,
+        "gapDiagnosis": "The audio is entirely metallic and percussive, completely lacking the spectral breadth, noise-based texture, and sustained nature required for wind. It sounds like a rhythmic machine cycle rather than an atmospheric soundscape.",
+        "dspFixes": [
+          "Replace impulsive impulse oscillator with a white noise generator as the primary source",
+          "Apply a resonant bandpass filter (Q: 1.5) with a slow-moving LFO on the frequency cutoff to simulate air turbulence",
+          "Increase attack and release times on the gain envelope to remove percussive spikes",
+          "Add a high-shelf EQ boost around 2-4kHz to capture the 'howling' whistle characteristic",
+          "Include a long, diffused convolution reverb node to simulate the cavernous space of mountain rocks"
+        ],
+        "isFundamentalLimit": false,
+        "provider": "google",
+        "modelId": "gemini-3.1-flash-lite",
+        "latencyMs": 11934,
+        "triggeredRefinement": true,
+        "refinementAdopted": false
+      }
+    }
+  ],
+  "run": {
+    "gitDirtyFiles": 39,
+    "maxRepairs": 3,
+    "recipes": true,
+    "critic": true,
+    "resumed": false
+  }
+}
