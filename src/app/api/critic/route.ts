@@ -4,8 +4,10 @@ import {
   CRITIC_DIAGNOSIS_SYSTEM_PROMPT,
 } from "@/lib/llm/prompts";
 import {
+  CRITIC_MAX_OUTPUT_TOKENS,
   extractByokKey,
   resolveProviderCandidates,
+  runWithFailover,
   sanitizeErrorMessage,
 } from "@/lib/llm/providers";
 import {
@@ -117,7 +119,6 @@ export async function POST(req: Request) {
     );
   }
 
-  const candidate = candidates[0];
   const audioPart = {
     type: "file" as const,
     data: decoded,
@@ -129,54 +130,76 @@ export async function POST(req: Request) {
 
   try {
     // Stage 1: Blind pass — strictly NO prompt included
-    const stage1 = await generateText({
-      model: candidate.model,
-      system: BLIND_LISTENER_SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: [
-            audioPart,
+    const stage1 = await runWithFailover(
+      candidates,
+      async (candidate, { signal, maxRetries }) => {
+        const res = await generateText({
+          model: candidate.model,
+          system: BLIND_LISTENER_SYSTEM_PROMPT,
+          messages: [
             {
-              type: "text",
-              text: "Listen to this synthesized sound effect and describe what it actually sounds like without guessing any hidden prompt.",
+              role: "user",
+              content: [
+                audioPart,
+                {
+                  type: "text",
+                  text: "Listen to this synthesized sound effect and describe what it actually sounds like without guessing any hidden prompt.",
+                },
+              ],
             },
           ],
-        },
-      ],
-      output: Output.object({ schema: BlindListenSchema }),
-      maxOutputTokens: 400,
-      abortSignal: AbortSignal.timeout(22_000),
-    });
-    blind = stage1.output;
+          output: Output.object({ schema: BlindListenSchema }),
+          maxOutputTokens: CRITIC_MAX_OUTPUT_TOKENS,
+          maxRetries,
+          abortSignal: signal,
+        });
+        return res.output;
+      },
+      { totalBudgetMs: 26_000, perAttemptMs: 15_000 },
+    );
+    blind = stage1.value;
+    const blindDesc = blind;
 
-    // Stage 2: Diagnosis pass — receives prompt + blind description + audio
-    const stage2 = await generateText({
-      model: candidate.model,
-      system: CRITIC_DIAGNOSIS_SYSTEM_PROMPT,
-      messages: [
-        {
-          role: "user",
-          content: [
-            audioPart,
+    // Stage 2: Diagnosis pass — receives prompt + blind description + audio.
+    // Prefer the model that did the blind pass, then the rest of the chain.
+    const stage2Candidates = [
+      ...candidates.filter((c) => c.modelId === stage1.modelId),
+      ...candidates.filter((c) => c.modelId !== stage1.modelId),
+    ];
+    const stage2 = await runWithFailover(
+      stage2Candidates,
+      async (candidate, { signal, maxRetries }) => {
+        const res = await generateText({
+          model: candidate.model,
+          system: CRITIC_DIAGNOSIS_SYSTEM_PROMPT,
+          messages: [
             {
-              type: "text",
-              text: [
-                `Intended Prompt: "${parsed.data.prompt.trim()}"`,
-                `Stage 1 Blind Listener Description (heard audio only, no prompt): "${blind.soundsLike}"`,
-                `Stage 1 Character Tags: ${blind.characterTags.join(", ")}`,
-                "Evaluate how well the audio matches the intended prompt and propose concrete DSP fixes if score < 7.",
-              ].join("\n"),
+              role: "user",
+              content: [
+                audioPart,
+                {
+                  type: "text",
+                  text: [
+                    `Intended Prompt: "${parsed.data.prompt.trim()}"`,
+                    `Stage 1 Blind Listener Description (heard audio only, no prompt): "${blindDesc.soundsLike}"`,
+                    `Stage 1 Character Tags: ${blindDesc.characterTags.join(", ")}`,
+                    "Evaluate how well the audio matches the intended prompt and propose concrete DSP fixes if score < 7.",
+                  ].join("\n"),
+                },
+              ],
             },
           ],
-        },
-      ],
-      output: Output.object({ schema: CriticDiagnosisSchema }),
-      maxOutputTokens: 600,
-      abortSignal: AbortSignal.timeout(22_000),
-    });
+          output: Output.object({ schema: CriticDiagnosisSchema }),
+          maxOutputTokens: CRITIC_MAX_OUTPUT_TOKENS,
+          maxRetries,
+          abortSignal: signal,
+        });
+        return res.output;
+      },
+      { totalBudgetMs: Math.max(8_000, 54_000 - (Date.now() - t0)), perAttemptMs: 18_000 },
+    );
 
-    const diag = stage2.output;
+    const diag = stage2.value;
     return Response.json(
       {
         status: "ok",
@@ -188,8 +211,8 @@ export async function POST(req: Request) {
         gapDiagnosis: diag.gapDiagnosis,
         dspFixes: diag.dspFixes,
         isFundamentalLimit: diag.isFundamentalLimit,
-        provider: candidate.provider,
-        modelId: candidate.modelId,
+        provider: stage2.provider,
+        modelId: stage2.modelId,
         latencyMs: Date.now() - t0,
       },
       { headers: rlHeaders },

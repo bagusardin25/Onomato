@@ -38,6 +38,12 @@ export interface RepairTraceStep {
   modelId?: string;
   designNotes?: string;
   clamps?: string[];
+  /** Structural LLM slips fixed deterministically before verification (see schema/autofix.ts). */
+  autoFixes?: string[];
+  /** Models that failed before one answered (busy, timeout, unparseable output). */
+  fallbacks?: string[];
+  /** Hand-built reference recipes retrieved for the prompt (prompt text of each). */
+  recipes?: string[];
   note?: string;
   injectedFault?: InjectedFaultInfo;
 }
@@ -140,6 +146,9 @@ interface ApiPatchResponse {
   isFundamentalLimit?: boolean;
   limitReason?: string | null;
   clamps?: string[];
+  autoFixes?: string[];
+  fallbacks?: string[];
+  recipes?: { id: string; prompt: string; matched?: string[] }[];
   provider?: string;
   modelId?: string;
   latencyMs?: number;
@@ -394,6 +403,9 @@ export async function runSynthesisLoop(options: SynthesisLoopOptions): Promise<S
     provider: activeProvider,
     modelId: activeModelId,
     designNotes: currentNotes,
+    autoFixes: genData.autoFixes ?? [],
+    fallbacks: genData.fallbacks ?? [],
+    recipes: (genData.recipes ?? []).map((r) => r.prompt),
     clamps: [...(genData.clamps ?? []), ...currentVerify.clamps],
   };
   trace.push(iter1Step);
@@ -542,6 +554,8 @@ export async function runSynthesisLoop(options: SynthesisLoopOptions): Promise<S
       provider: activeProvider,
       modelId: activeModelId,
       designNotes: currentNotes,
+      autoFixes: repData.autoFixes ?? [],
+      fallbacks: repData.fallbacks ?? [],
       clamps: [...(repData.clamps ?? []), ...currentVerify.clamps],
     });
 
@@ -708,6 +722,8 @@ export async function runSynthesisLoop(options: SynthesisLoopOptions): Promise<S
             provider: refResp.data.provider ?? best.provider,
             modelId: refResp.data.modelId ?? best.modelId,
             designNotes: refResp.data.designNotes ?? best.designNotes,
+            autoFixes: refResp.data.autoFixes ?? [],
+            fallbacks: refResp.data.fallbacks ?? [],
             clamps: [...(refResp.data.clamps ?? []), ...refVerify.clamps],
             note: didNotRegress
               ? "Adopted Critic refinement (verified against Gates A–D)."

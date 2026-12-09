@@ -1,7 +1,9 @@
 import { generateText, Output } from "ai";
 import { ARCHITECT_SYSTEM_PROMPT, buildGenerateUserPrompt } from "@/lib/llm/prompts";
+import { formatRecipes, selectRecipes } from "@/lib/llm/recipes";
 import {
   extractByokKey,
+  PATCH_MAX_OUTPUT_TOKENS,
   resolveProviderCandidates,
   runWithFailover,
   sanitizeErrorMessage,
@@ -12,7 +14,8 @@ import {
   synthByokLimiter,
   synthServerLimiter,
 } from "@/lib/llm/rate-limit";
-import { GenerateRequestSchema, LlmPatchResponseSchema } from "@/lib/llm/schemas";
+import { finalizeLlmPatchResponse, GenerateRequestSchema, LlmPatchResponseSchema } from "@/lib/llm/schemas";
+import { autoFixPatch, ensureVoiceFollow } from "@/lib/schema/autofix";
 import { normalizePatch } from "@/lib/schema/patch";
 import type { SketchSummary } from "@/lib/vocal/contours";
 
@@ -57,7 +60,7 @@ export async function POST(req: Request) {
     );
   }
 
-  const { prompt, sketchSummary, provider: preference } = parsed.data;
+  const { prompt, sketchSummary, provider: preference, useRecipes } = parsed.data;
   const candidates = resolveProviderCandidates({ preference, byokKey, requireAudio: false });
   if (candidates.length === 0) {
     return Response.json(
@@ -78,21 +81,26 @@ export async function POST(req: Request) {
       }
     : null;
 
+  const recipes = useRecipes ? selectRecipes(prompt, { sketch: normalizedSummary }) : [];
+  const userPrompt = buildGenerateUserPrompt(prompt, normalizedSummary, formatRecipes(recipes, Boolean(normalizedSummary)));
+
   try {
-    const { value, provider, modelId, latencyMs } = await runWithFailover(
+    const { value: rawValue, provider, modelId, latencyMs, attempts } = await runWithFailover(
       candidates,
-      async (candidate) => {
+      async (candidate, { signal, maxRetries }) => {
         const res = await generateText({
           model: candidate.model,
           system: ARCHITECT_SYSTEM_PROMPT,
-          prompt: buildGenerateUserPrompt(prompt, normalizedSummary),
+          prompt: userPrompt,
           output: Output.object({ schema: LlmPatchResponseSchema }),
-          maxOutputTokens: 2800,
-          abortSignal: AbortSignal.timeout(35_000),
+          maxOutputTokens: PATCH_MAX_OUTPUT_TOKENS,
+          maxRetries,
+          abortSignal: signal,
         });
         return res.output;
       },
     );
+    const value = finalizeLlmPatchResponse(rawValue);
 
     const norm = normalizePatch(value.patch);
     if (!norm.patch) {
@@ -105,9 +113,13 @@ export async function POST(req: Request) {
       );
     }
 
+    const fixed = autoFixPatch(norm.patch);
+    // With a vocal sketch, guarantee the voice drives timing (see ensureVoiceFollow).
+    const voice = normalizedSummary ? ensureVoiceFollow(fixed.patch, normalizedSummary) : null;
     return Response.json(
       {
-        patch: norm.patch,
+        patch: voice?.patch ?? fixed.patch,
+        autoFixes: [...fixed.fixes, ...(voice?.fixes ?? [])],
         acousticTarget: value.acousticTarget,
         designNotes: value.designNotes,
         isFundamentalLimit: value.isFundamentalLimit,
@@ -116,6 +128,8 @@ export async function POST(req: Request) {
         provider,
         modelId,
         latencyMs,
+        fallbacks: attempts.map((a) => `${a.modelId}: ${a.error}`),
+        recipes: recipes.map((m) => ({ id: m.recipe.id, prompt: m.recipe.prompt, matched: m.matched })),
       },
       { headers: rlHeaders },
     );
