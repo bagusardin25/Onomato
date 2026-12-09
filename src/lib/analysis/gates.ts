@@ -35,15 +35,15 @@ export interface VerificationReport {
 
 const fmt = (n: number, d = 1) => (Number.isFinite(n) ? n.toFixed(d) : "—");
 
-const FREQ_PARAM_TYPES: NodeType[] = ["oscillator", "fm_operator", "sub_impact", "biquad_filter"];
-const GAIN_PARAM_TYPES: NodeType[] = [
+export const FREQ_PARAM_TYPES: NodeType[] = ["oscillator", "fm_operator", "sub_impact", "biquad_filter"];
+export const GAIN_PARAM_TYPES: NodeType[] = [
   ...SOURCE_NODE_TYPES,
   "gain_envelope",
   "waveshaper",
   "delay",
   "reverb",
 ];
-const DETUNE_PARAM_TYPES: NodeType[] = [
+export const DETUNE_PARAM_TYPES: NodeType[] = [
   "oscillator",
   "fm_operator",
   "noise",
@@ -51,7 +51,7 @@ const DETUNE_PARAM_TYPES: NodeType[] = [
   "sub_impact",
   "biquad_filter",
 ];
-const BINDING_TARGETS: Record<string, NodeType[]> = {
+export const BINDING_TARGETS: Record<string, NodeType[]> = {
   pitch: ["oscillator", "fm_operator", "modal_resonator", "sub_impact", "biquad_filter"],
   centroid: ["biquad_filter"],
   onsets: ["modal_resonator", "sub_impact", "granular_burst"],
@@ -238,14 +238,41 @@ export function gateB(patch: Patch, f: AcousticFeatures, opts: { quiet: boolean;
 }
 
 /** Gate C — spectral & temporal intent vs. target profile. */
-export function gateC(f: AcousticFeatures, target: AcousticTarget | null, source: "rule" | "llm" | "none"): GateResult {
+/** When the patch latest-ending source stops, in seconds (modal modes ring for their longest decay). */
+function latestSourceEnd(patch: Patch): { id: string; end: number } | null {
+  let best: { id: string; end: number } | null = null;
+  for (const n of patch.nodes) {
+    let end: number | null = null;
+    if (n.type === "modal_resonator") end = n.startSec + Math.max(0, ...n.decays);
+    else if (n.type === "granular_burst") end = n.startSec + n.spreadSec + n.grainDurationSec;
+    else if ("durationSec" in n && "startSec" in n) end = n.startSec + n.durationSec;
+    if (end !== null && (!best || end > best.end)) best = { id: n.id, end };
+  }
+  return best;
+}
+
+export interface GateCOptions {
+  /** A vocal sketch drives timing: attack/duration become informational and Gate D checks timing against the voice. */
+  voiceTiming?: boolean;
+  /** Lets duration diagnostics point at sources that stop too early. */
+  patch?: Patch;
+}
+
+export function gateC(
+  f: AcousticFeatures,
+  target: AcousticTarget | null,
+  source: "rule" | "llm" | "none",
+  opts: GateCOptions = {},
+): GateResult {
   if (!target) {
     return { gate: "C", title: "Spectral & temporal intent", pass: true, skipped: true, skipReason: "No intent rule matched and no target declared.", checks: [], diagnostics: [] };
   }
   const [dmin, dmax] = target.durationRangeSec;
   const attackMs = f.attackSec * 1000;
+  // A sequence of hits is transient if its first hit is (the loudest hit may come later).
+  const hitMs = Math.min(attackMs, (f.firstEventAttackSec ?? f.attackSec) * 1000);
   const attackOk =
-    target.attackClass === "transient" ? attackMs < 50 : target.attackClass === "medium" ? attackMs >= 20 && attackMs <= 320 : attackMs > 180;
+    target.attackClass === "transient" ? hitMs < 50 : target.attackClass === "medium" ? attackMs >= 20 && attackMs <= 320 : attackMs > 180;
   const { low, mid, high } = f.bands;
   const c = f.centroidHz;
   const spectralOk =
@@ -256,35 +283,69 @@ export function gateC(f: AcousticFeatures, target: AcousticTarget | null, source
   const characterOk =
     target.characterClass === "tonal" ? f.flatness < 0.3
     : target.characterClass === "noisy" ? f.flatness > 0.12 || f.zcrHz > 3000
-    : target.characterClass === "percussive" ? attackMs < 60 && f.activeDurationSec < Math.max(1.6, dmax * 1.2)
+    : target.characterClass === "percussive" ? hitMs < 60 && f.activeDurationSec < Math.max(1.6, dmax * 1.2)
     : true;
   const durOk = f.activeDurationSec >= dmin * 0.8 && f.activeDurationSec <= dmax * 1.2;
+  const voice = Boolean(opts.voiceTiming);
+  const byVoice = "set by your vocal sketch (checked in Gate D)";
   const checks: GateCheck[] = [
-    { id: "duration", label: "Active duration", pass: durOk, measured: `${fmt(f.activeDurationSec, 2)} s`, expected: `${dmin}–${dmax} s (±20%)` },
-    { id: "attack", label: `Attack (${target.attackClass})`, pass: attackOk, measured: `${fmt(attackMs, 0)} ms`, expected: target.attackClass === "transient" ? "< 50 ms" : target.attackClass === "medium" ? "20–320 ms" : "> 180 ms" },
+    { id: "duration", label: voice ? "Active duration (from voice)" : "Active duration", pass: voice || durOk, measured: `${fmt(f.activeDurationSec, 2)} s`, expected: voice ? byVoice : `${dmin}–${dmax} s (±20%)` },
+    { id: "attack", label: voice ? "Attack (from voice)" : `Attack (${target.attackClass})`, pass: voice || attackOk, measured: target.attackClass === "transient" && hitMs < attackMs ? `${fmt(hitMs, 0)} ms (first hit; ${fmt(attackMs, 0)} ms to the loudest)` : `${fmt(attackMs, 0)} ms`, expected: voice ? byVoice : target.attackClass === "transient" ? "< 50 ms" : target.attackClass === "medium" ? "20–320 ms" : "> 180 ms" },
     { id: "spectral", label: `Spectrum (${target.spectralClass})`, pass: spectralOk, measured: `centroid ${Math.round(c)} Hz · L/M/H ${fmt(low * 100, 0)}/${fmt(mid * 100, 0)}/${fmt(high * 100, 0)}%`, expected: target.spectralClass },
-    { id: "character", label: `Character (${target.characterClass})`, pass: characterOk, measured: `flatness ${fmt(f.flatness, 2)} · ZCR ${Math.round(f.zcrHz)} Hz`, expected: target.characterClass },
+    { id: "character", label: `Character (${target.characterClass})`, pass: characterOk || (voice && target.characterClass === "percussive"), measured: `flatness ${fmt(f.flatness, 2)} · ZCR ${Math.round(f.zcrHz)} Hz`, expected: target.characterClass },
   ];
   const diagnostics: string[] = [];
-  if (!durOk) diagnostics.push(`Gate C FAIL: active duration ${fmt(f.activeDurationSec, 2)} s vs target ${dmin}–${dmax} s. Fix: ${f.activeDurationSec < dmin ? "lengthen envelopes/decays or durationSec" : "shorten decays/release or reverb"}.`);
-  if (!attackOk) {
+  if (!durOk && !voice) {
+    const aim = (dmin + dmax) / 2;
+    const tooShort = f.activeDurationSec < dmin;
+    let fix = tooShort ? "lengthen envelopes/decays or durationSec" : "shorten decays/release or reverb tails";
+    const last = opts.patch ? latestSourceEnd(opts.patch) : null;
+    if (tooShort && opts.patch && opts.patch.durationSec < dmin) {
+      fix = `the render is only ${fmt(opts.patch.durationSec, 2)} s long: raise patch durationSec to about ${fmt(Math.min(6, aim + 0.4), 2)} s and lengthen the sources to match`;
+    } else if (tooShort && last && last.end < dmin * 0.9) {
+      fix = `the sources stop early (the longest, '${last.id}', ends at ${fmt(last.end, 2)} s), so envelopes alone cannot lengthen the sound: raise the sources' durationSec (or decays) to about ${fmt(aim, 2)} s`;
+    }
+    diagnostics.push(`Gate C FAIL: active duration ${fmt(f.activeDurationSec, 2)} s vs target ${dmin}–${dmax} s. Fix: ${fix}; aim for about ${fmt(aim, 2)} s of audible sound (counted until it falls 40 dB below peak).`);
+  }
+  if (!attackOk && !voice) {
     const fix =
       target.attackClass === "transient"
         ? "use attackSec ≤ 0.005 and a sharp source (sub_impact/strike)"
         : target.attackClass === "medium"
           ? attackMs > 320
-            ? "shorten attackSec into the 20–250 ms range"
-            : "lengthen attackSec into the 20–250 ms range"
-          : "lengthen attackSec (> 200 ms)";
+            ? "shorten attackSec to about 0.08–0.15 s (passes at 20–320 ms)"
+            : "lengthen attackSec to about 0.08–0.15 s (passes at 20–320 ms) and avoid an instant click/strike at the start"
+          : "lengthen attackSec to about 0.3–0.6 s (passes above 180 ms)";
     diagnostics.push(`Gate C FAIL: attack ${fmt(attackMs, 0)} ms but target is '${target.attackClass}'. Fix: ${fix}.`);
   }
-  if (!spectralOk) diagnostics.push(`Gate C FAIL: spectral centroid ${Math.round(c)} Hz (L/M/H ${fmt(low * 100, 0)}/${fmt(mid * 100, 0)}/${fmt(high * 100, 0)}%) vs target '${target.spectralClass}'. Fix: adjust filter cutoffs or source frequencies toward the target band.`);
-  if (!characterOk) diagnostics.push(`Gate C FAIL: flatness ${fmt(f.flatness, 2)} vs target character '${target.characterClass}'. Fix: ${target.characterClass === "tonal" ? "reduce noise sources, add tonal partials" : target.characterClass === "noisy" ? "add/raise noise sources" : "use a short transient with fast decay"}.`);
+  if (!spectralOk) {
+    const pct = (x: number) => `${fmt(x * 100, 0)}%`;
+    let fix: string;
+    if (target.spectralClass === "broadband") {
+      const missing = [
+        low < 0.05 ? `low (<250 Hz) is ${pct(low)}, needs ≥5%` : null,
+        mid < 0.15 ? `mid (250–2500 Hz) is ${pct(mid)}, needs ≥15%` : null,
+        high < 0.05 ? `high (>2500 Hz) is ${pct(high)}, needs ≥5%` : null,
+      ].filter(Boolean);
+      fix = `broadband needs energy in all three bands; ${missing.join("; ")}. ADD a layer in the missing band(s) (e.g. pink noise bed, sub_impact for lows, highpassed noise/grains for highs) and keep the bands that already pass`;
+    } else if (target.spectralClass === "sub_dark") {
+      fix = "needs centroid < 900 Hz or > 50% energy below 250 Hz: lower filter cutoffs, use brown noise / sub_impact, cut bright layers";
+    } else if (target.spectralClass === "bright") {
+      fix = "needs centroid > 1600 Hz or > 30% energy above 2500 Hz: raise filter cutoffs or source frequencies, reduce low layers";
+    } else {
+      fix = c < 300
+        ? "needs centroid 300–4000 Hz: raise low sources into the mids (about 500–2000 Hz)"
+        : "needs centroid 300–4000 Hz: lower bright layers or filter cutoffs to about 1–3 kHz";
+    }
+    diagnostics.push(`Gate C FAIL: spectral centroid ${Math.round(c)} Hz (L/M/H ${pct(low)}/${pct(mid)}/${pct(high)}) vs target '${target.spectralClass}'. Fix: ${fix}.`);
+  }
+  if (!characterOk && !(voice && target.characterClass === "percussive")) diagnostics.push(`Gate C FAIL: flatness ${fmt(f.flatness, 2)} vs target character '${target.characterClass}'. Fix: ${target.characterClass === "tonal" ? "reduce noise sources, add tonal partials" : target.characterClass === "noisy" ? "add/raise noise sources" : "use a short transient with fast decay"}.`);
   return {
     gate: "C",
     title: source === "llm" ? "Spectral & temporal intent (LLM-declared target)" : "Spectral & temporal intent",
     pass: checks.every((ch) => ch.pass),
     skipped: false,
+    note: voice ? "Timing (attack, duration) comes from your vocal sketch and is checked against it in Gate D; this gate checks timbre." : undefined,
     checks,
     diagnostics,
   };
@@ -457,7 +518,7 @@ export function verifyRender(
   const gates = [
     ctx.gateA,
     gateB(patch, features, { quiet: ctx.quiet, loop: ctx.loop }),
-    gateC(features, ctx.target, ctx.targetSource),
+    gateC(features, ctx.target, ctx.targetSource, { voiceTiming: Boolean(patch.sketch), patch }),
     gateD(patch, features, channels, dryOpts),
   ];
   return {

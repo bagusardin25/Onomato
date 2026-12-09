@@ -1,28 +1,45 @@
 /** Downsample with a simple one-pole low-pass + linear interpolation. */
+/**
+ * Resample with a windowed-sinc low-pass when downsampling, so content above the new Nyquist
+ * (square-wave harmonics, noise) is removed instead of folding back as inharmonic aliasing.
+ * The audio critic hears 16 kHz audio, so this decides whether it hears the sound or artefacts.
+ */
 export function resample(x: Float32Array, fromSr: number, toSr: number): Float32Array {
   if (fromSr === toSr) return x;
   const ratio = fromSr / toSr;
-  const filtered = new Float32Array(x.length);
-  if (toSr < fromSr) {
-    const fc = toSr * 0.45;
-    const a = Math.exp((-2 * Math.PI * fc) / fromSr);
-    let y1 = 0;
-    let y2 = 0;
-    // two cascaded one-pole stages for a steeper roll-off
-    for (let i = 0; i < x.length; i++) {
-      y1 = (1 - a) * x[i] + a * y1;
-      y2 = (1 - a) * y1 + a * y2;
-      filtered[i] = y2;
-    }
-  } else filtered.set(x);
   const outLen = Math.max(1, Math.floor(x.length / ratio));
   const out = new Float32Array(outLen);
+  if (toSr > fromSr) {
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const i0 = Math.floor(pos);
+      const i1 = Math.min(x.length - 1, i0 + 1);
+      const frac = pos - i0;
+      out[i] = x[i0] * (1 - frac) + x[i1] * frac;
+    }
+    return out;
+  }
+  // Cutoff at 0.42 × the new rate (6.7 kHz for 16 kHz output) with a Blackman window: the
+  // stopband starts below the new Nyquist and sits under about −70 dB. Half-width scales with the
+  // ratio so the transition band stays about 2 kHz wide whatever the input rate.
+  const fc = (0.42 * toSr) / fromSr;
+  const half = Math.ceil(20 * ratio);
+  const taps = new Float32Array(2 * half + 1);
+  let sum = 0;
+  for (let k = -half; k <= half; k++) {
+    const sinc = k === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * k) / (Math.PI * k);
+    const w = 0.42 + 0.5 * Math.cos((Math.PI * k) / half) + 0.08 * Math.cos((2 * Math.PI * k) / half);
+    taps[k + half] = sinc * w;
+    sum += sinc * w;
+  }
+  for (let k = 0; k < taps.length; k++) taps[k] /= sum;
   for (let i = 0; i < outLen; i++) {
-    const pos = i * ratio;
-    const i0 = Math.floor(pos);
-    const i1 = Math.min(filtered.length - 1, i0 + 1);
-    const frac = pos - i0;
-    out[i] = filtered[i0] * (1 - frac) + filtered[i1] * frac;
+    const center = Math.round(i * ratio);
+    let acc = 0;
+    const lo = Math.max(0, center - half);
+    const hi = Math.min(x.length - 1, center + half);
+    for (let j = lo; j <= hi; j++) acc += x[j] * taps[j - center + half];
+    out[i] = acc;
   }
   return out;
 }
