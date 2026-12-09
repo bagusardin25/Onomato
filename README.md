@@ -4,32 +4,50 @@
 
 Onomato (from *onomatopoeia*) turns a **vocal imitation** (*"pew-pew"*, *"pshhh"*, *"tk-tk-tk"*) plus a short text description into a live, editable **Web Audio API synthesizer graph**. Your voice sets the timing and pitch shape; your words set the timbre. Text-only prompts work too.
 
-Every patch is checked by deterministic acoustic gates, including an objective **contour match against your own imitation**, and can optionally be reviewed by a **blind** multimodal audio critic. The output is not an audio file: it is a small instrument you can tweak, replay with variations, and export as a standalone JavaScript module.
+Every patch goes through deterministic acoustic gates, including a **contour match against your own imitation**, and can optionally be reviewed by a **blind** multimodal audio critic. What you get back is a small instrument rather than a fixed audio file: you can tweak it, play variations of it, and export it as a standalone JavaScript module.
 
 Built for [AI OpenBuild 2026](https://ai-openbuild.devpost.com/) (Dec 9–11, 2026).
 
 | | |
 |---|---|
-| **Live demo** | _TODO: add production URL after deploy_ |
-| **Demo video** | _TODO: add video link_ |
+| **Live demo** | [onomato-five.vercel.app](https://onomato-five.vercel.app) |
+| **Demo video** | [Watch on YouTube (2:44)](https://youtu.be/LTsc_9g2pSI) |
 | **Build log** | [`BUILD_LOG.md`](BUILD_LOG.md) |
 
 ---
 
 ## In one minute
 
-- **The problem.** Words describe timbre well (*metallic, wet, wooden*) but timing badly (*when does it hit, how does the pitch bend, how fast does it fade*). Voices are the opposite. Sound designers already imitate sounds with their mouths; tools rarely listen.
-- **What Onomato does.** You record (or upload) a short imitation and type a description. An LLM designs a multi-node DSP graph from 13 primitives and decides which contour of your voice (envelope, pitch, brightness, onsets) drives which node. The browser renders it, measures it, and sends numeric failure diagnostics back for automatic repair (up to 3 iterations).
-- **What you get.** A playable instrument with 4–6 physical knobs (*Hardness*, *Room Decay*, *Voice Follow*…), "Play 5 Variations" for non-repetitive game audio, and one-click export to `.wav`, a standalone `.js` module, or a share URL.
-- **Who it is for.** Indie game developers, web builders and UI designers who need sound effects they can edit and ship as code, without learning DSP vocabulary.
-- **Zero-key mode.** Presets, knobs, the node graph, the 15-case Test & Failure Lab, the blind listening test and all exports work with no API key and no login.
-- **Privacy.** Raw microphone audio never leaves the browser. Only a compact numeric contour summary is sent to the model.
+Words are good at describing timbre (*metallic, wet, wooden*) and bad at describing timing: when a sound hits, how its pitch bends, how fast it fades. A voice is the other way round. Sound designers already imitate sounds with their mouths when they explain them, but most tools never listen.
+
+In Onomato you record or upload a short imitation and type a few words. An LLM builds a DSP graph out of 13 node types and decides which part of your voice (envelope, pitch, brightness, onsets) drives which node. The browser renders the graph, measures it, and sends any failed check back to the model as numbers, for up to 3 repair rounds.
+
+You end up with a playable instrument with 4–6 knobs (*Hardness*, *Room Decay*, *Voice Follow*…), a "Play 5 Variations" button for game sounds that shouldn't repeat exactly, and export to `.wav`, a standalone `.js` module or a share URL. We made it for indie game developers, web builders and UI designers who need sound effects they can edit and ship as code without learning DSP terms.
+
+Presets, knobs, the node graph, the 15-case Test & Failure Lab, the blind listening test and all exports work without an API key or login. Raw microphone audio stays in the browser; only a small numeric summary of its contour is sent to the model.
 
 ---
 
 ## Screenshots
 
-_TODO: add captioned screenshots of the Studio (`/`), the Test & Failure Lab (`/lab`) and the listening test (`/listen`)._
+Frames from one recorded run of the live app (Dec 9, 2026), the same run shown in the [demo video](https://youtu.be/LTsc_9g2pSI). Prompt: *"laser ricochet in a wet cave"* plus a three-shot *"pew"* imitation.
+
+<table>
+<tr>
+<td colspan="2"><img src="docs/screenshots/01-studio-input.jpg" alt="Studio: Record Voice, the text prompt and the measured imitation strip"><br><b>Record and describe.</b> The imitation is analysed in the browser (<i>Local only</i>: 1.32 s, 3 onsets, 36% voiced); a few words set the timbre.</td>
+</tr>
+<tr>
+<td width="62%"><img src="docs/screenshots/02-verified-result.jpg" alt="Verified result with Voice Match, knobs and Gates A–D"><br><b>Verified 4/4.</b> Voice Match overlays your voice (dashed) on the synth output: envelope r = 0.92, 3 vs 3 onsets, median error 0 ms. AI-named knobs on the left, deterministic Gates A–D on the right.</td>
+<td width="38%"><img src="docs/screenshots/03-self-repair-trace.jpg" alt="Self-Repair Trace with numeric gate failures"><br><b>Self-repair trace.</b> The first draft failed Gates C and D; every failure goes back to the model as a numeric fix. Repairs 1/3 and 2/3 still failed Gate D, the third passed (4 iterations, 67.1 s).</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/screenshots/04-export.jpg" alt="Export dialog: WAV, share URL, patch JSON and standalone ES module"><br><b>Export.</b> WAV, share URL, patch JSON, or a zero-dependency ES module (33.8 KB total) that embeds the same verified runtime.</td>
+<td width="50%"><img src="docs/screenshots/06-test-failure-lab.jpg" alt="Test and Failure Lab summary and known failures"><br><b>Test & Failure Lab.</b> 15 cases re-verified live in the browser with no API key: PASS 11 · LIMIT 3 · FAIL 1, known failures shown on purpose.</td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/screenshots/05-evaluation-evidence.jpg" alt="Measured evaluation evidence: prompt eval, text vs. vocal baseline, blind listening test"><br><b>Measured evidence.</b> Zero-key text vs. vocal baseline on the same imitation: <code>pew-laser</code> text only r = 0.05 (1/3 pass), with the vocal sketch r = 0.98 (3/3).</td>
+</tr>
+</table>
 
 ---
 
@@ -56,7 +74,7 @@ flowchart LR
     CRITIC -- "verified / skipped" --> STUDIO["Studio: play, knobs, variations, export"]
 ```
 
-**What the model is given, and what is checked deterministically.** The Architect gets the 13 node types, the gate rules and, for each request, the 1–2 hand-built recipes whose tags best match the prompt (IDF-weighted word overlap; a recipe is never returned for its own prompt, so Lab cases cannot be answered by copying). Its output then passes through a deterministic auto-fix (wrong parameter names such as `frequency` → `carrierFreq`, bindings on incompatible nodes, a node called `master`, dangling chains) and, with a vocal sketch, a voice-follow pass that guarantees the voice drives timing. Both report every change in the Studio trace.
+**What the model is given, and what is checked deterministically.** The Architect gets the 13 node types, the gate rules and, for each request, the 1–2 hand-built recipes whose tags best match the prompt (IDF-weighted word overlap; a recipe is never returned for its own prompt, so Lab cases cannot be answered by copying). Its output then passes through a deterministic auto-fix (wrong parameter names such as `frequency` → `carrierFreq`, bindings on incompatible nodes, a node called `master`, dangling chains) and, with a vocal sketch, a voice-follow pass that makes sure the voice drives the timing. Both report every change in the Studio trace.
 
 **Why verification runs in the browser.** `OfflineAudioContext` is a browser API, so rendering, contour extraction and every measurement happen client-side. The serverless routes only make short, single structured LLM calls. The buffer the gates measure is the exact buffer you hear and export, and your voice never has to be uploaded.
 
@@ -133,7 +151,7 @@ Following the organizers' guidance, Onomato is tested on **typical cases, confus
 | **Confusing (4)** | *"The sound of the color purple"* · *"Anxious elevator arriving slightly too late"* · *"Complete silence, then a tiny pin drop"* · Beatbox rhythm + *"rain on a tin roof"* (voice and text disagree) |
 | **Known failures (4)** | Intelligible speech (*"Hello world"*) · Solo Stradivarius violin · Coffee shop with 20 distinct conversations · Whispered imitation in a noisy room |
 
-All 15 shipped patches are **hand-authored** so the engine is proven independently of the model; real LLM runs on the same prompts are shown next to them, labelled **LLM-generated**. Headless verification of all 15: **11 PASS · 3 LIMIT · 1 GATE FAIL** (the whisper sketch is too quiet and noisy to follow, and Gate D says so), each matching the case's documented expected outcome.
+All 15 shipped patches are **hand-authored**, so the engine can be checked without the model; real LLM runs on the same prompts are shown next to them, labelled **LLM-generated**. Headless verification of all 15: **11 PASS · 3 LIMIT · 1 GATE FAIL** (the whisper sketch is too quiet and noisy to follow, and Gate D says so), each matching the case's documented expected outcome.
 
 ### Text-only vs text + vocal sketch (offline baseline)
 
@@ -154,7 +172,7 @@ _Live results: TODO, pending the first run with an API key._
 
 ### Automated listening check (are the presets recognisable?)
 
-Gates prove a sound is safe and has the intended *shape*; they do not prove it is *recognisable*. `npm run listen:presets` renders every preset exactly as the Studio plays it and asks Gemini, which hears only the 16 kHz audio, to pick the 3 best labels out of 33 (every preset's label plus 16 common distractors). This is a closed-set identification design, so chance is known: 3% top-1 and 9% top-3. Two control sounds, a siren and a phone ring, check that the listener works at all.
+The gates check that a sound is safe and has the intended *shape*, but not that people would recognise it. `npm run listen:presets` renders every preset exactly as the Studio plays it and asks Gemini, which hears only the 16 kHz audio, to pick the 3 best labels out of 33 (every preset's label plus 16 common distractors). This is a closed-set identification design, so chance is known: 3% top-1 and 9% top-3. Two control sounds, a siren and a phone ring, check that the listener works at all.
 
 | Run (gemini-2.5-flash, each sound played twice) | Top-1 | Top-3 |
 |---|---|---|
@@ -164,7 +182,7 @@ Gates prove a sound is safe and has the intended *shape*; they do not prove it i
 | All presets (n = 17) | 0/17 | **5/17 (29%)**, binomial p = 0.015 vs chance |
 | Chance | 3% | 9% |
 
-So the presets are recognisable above chance in the top 3, but the listener never put the right label first, and we report it as it is ([result file](eval/results/listening-presets-2026-12-09-gemini-2.5-flash-x2.json)). The automated listener named both controls, but is unreliable on sub-second sounds: it described a punch whose energy sits at 40–110 Hz as "a high-pitched, pleasant chime", and it pulls toward game-sound labels. So this check is a coarse alarm, not a score, and the human test below is the deciding measure. Running it found a real bug: critic audio was downsampled behind a 12 dB/octave filter, so square-wave and noise harmonics folded back as aliasing the critic heard but users never did. It is now a windowed-sinc filter with a test that 9 kHz is cut by more than 40 dB.
+So the presets are recognised above chance in the top 3, but the listener never put the right label first ([result file](eval/results/listening-presets-2026-12-09-gemini-2.5-flash-x2.json)). The automated listener named both controls, but is unreliable on sub-second sounds: it described a punch whose energy sits at 40–110 Hz as "a high-pitched, pleasant chime", and it pulls toward game-sound labels. We use it as a rough warning sign and rely on the human test below. Running it found a real bug: critic audio was downsampled behind a 12 dB/octave filter, so square-wave and noise harmonics folded back as aliasing the critic heard but users never did. It is now a windowed-sinc filter with a test that 9 kHz is cut by more than 40 dB.
 
 ### Blind human listening test
 
@@ -185,10 +203,10 @@ _Results: TODO, pending responses from 3–5 non-team listeners._
 
 ## Limitations
 
-- **Speech, expressive instruments and crowds are out of reach.** Procedural Web Audio has no phoneme model, no bowed-string physics and no semantic chatter. The Lab includes these as expected failures, and the planner and critic flag them with a limitation banner instead of pretending.
+- **Speech, expressive instruments and crowds are out of reach.** Procedural Web Audio has no phoneme model, no bowed-string physics and no semantic chatter. The Lab includes these as expected failures, and the planner and critic show a limitation banner for them.
 - **Noisy or whispered imitations are unreliable.** Pitch confidence collapses and onset detection fires on room noise. Gate D reports low input clarity, and the loop stops repairing early instead of chasing noise.
 - **The bundled vocal examples are synthetic stand-ins** (generated test signals) until real recordings replace them; the UI labels them as such. Gate D thresholds are starting values to be recalibrated on real voices.
-- **Fidelity is lower than text-to-audio models.** Onomato chooses editability, transparency and code export over raw realism.
+- **Fidelity is lower than text-to-audio models.** We picked sounds you can edit, inspect and export as code over raw realism.
 - **Rate limiting is best-effort.** It is an in-memory sliding window per serverless instance (25 requests per 10 minutes per IP on the server key, 60 with your own key), on top of provider quotas. If quotas run out, the app falls back to zero-key mode.
 - **One job only**: single sound effects up to 6 seconds. No song composer, no node-wiring editor, no accounts.
 
@@ -300,8 +318,8 @@ tests/                        # Vitest suite
 ## Prior art
 
 - **sfxr / jsfxr / Bfxr and ZzFX**: parameter-based procedural sound effect generators, strong prior art for small code-based sound effects. They are tuned by hand and focus on retro sounds; Onomato starts from language and voice, adds physical primitives (modal resonators, granular bursts, procedural reverb) and verifies every patch automatically.
-- **Text-to-audio models** (for example ElevenLabs Sound Effects, Stable Audio Open): high-fidelity fixed audio files, but not editable, inspectable or exportable as code. Onomato makes the opposite trade-off.
-- **Vocal imitation research**: *VocalSketch* (Cartwright & Pardo, CHI 2015) showed that people communicate sounds well by imitating them. Onomato applies the idea to driving a synthesizer rather than retrieving recordings.
+- **Text-to-audio models** (for example ElevenLabs Sound Effects, Stable Audio Open): high-fidelity audio files that you can't edit, inspect or export as code. Onomato gives up some fidelity to get those.
+- **Vocal imitation research**: *VocalSketch* (Cartwright & Pardo, CHI 2015) showed that people communicate sounds well by imitating them. Onomato uses the same idea to drive a synthesizer instead of searching for recordings.
 
 ## Credits
 
@@ -318,7 +336,10 @@ tests/                        # Vitest suite
 
 ## Team
 
-_TODO: list team members (1–5 students) and each member's role._
+We are a team of two.
+
+- **Grady Xiao Yan Lupertama**, research and brainstorming: looked into the problem and existing tools, and worked out with Bagus what Onomato should be and do.
+- **Bagus Ardin Prayoga** ([@bagusardin25](https://github.com/bagusardin25)), execution: turned that into the working app (with the AI coding assistant mentioned above), from the Studio, DSP engine, generate-and-repair loop and gates to the tests, the deployment and the demo video.
 
 ## License
 
