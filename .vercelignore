@@ -1,0 +1,7 @@
+# Keep local secrets and editor state out of `vercel` CLI uploads.
+# Set API keys with `vercel env add` instead.
+.env
+.env.*
+.claude
+*.tsbuildinfo
+coverage
