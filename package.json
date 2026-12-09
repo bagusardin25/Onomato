@@ -21,7 +21,9 @@
     "import:sketches": "node scripts/import-vocal-sketches.mjs",
     "eval:run": "node scripts/run-eval.mjs",
     "eval:baseline": "node scripts/run-baseline.mjs",
-    "eval:listening": "node scripts/merge-listening.mjs"
+    "eval:listening": "node scripts/merge-listening.mjs",
+    "listen:presets": "node scripts/listen-presets.mjs",
+    "quota:check": "node scripts/check-quota.mjs"
   },
   "dependencies": {
     "@ai-sdk/deepseek": "3.0.96",

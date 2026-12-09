@@ -1,0 +1,85 @@
+{
+  "kind": "closed-set-blind-identification",
+  "repeat": 2,
+  "date": "2026-12-09T14:22:40.006Z",
+  "gitSha": "0e318a2+uncommitted",
+  "models": [
+    "gemini-2.5-flash"
+  ],
+  "labels": [
+    "coin pickup in a video game",
+    "cartoon or video game jump",
+    "video game character getting hurt",
+    "magic spell or fairy sparkle",
+    "sci-fi teleport or warp",
+    "game over jingle",
+    "bubbles popping",
+    "punch or fist impact",
+    "laser shot echoing in a cave",
+    "footstep on snow",
+    "wooden piece set down on stone",
+    "UI confirmation chime",
+    "rain on a metal roof",
+    "retro video game explosion",
+    "laser gun shots",
+    "elevator arriving",
+    "small pin dropping",
+    "door slam",
+    "dog bark",
+    "car horn",
+    "glass breaking",
+    "keyboard typing",
+    "water pouring",
+    "power-up in a video game",
+    "alarm siren",
+    "phone ringing",
+    "gunshot",
+    "whoosh",
+    "camera shutter",
+    "drum hit",
+    "bird chirp",
+    "thunder",
+    "applause"
+  ],
+  "chance": {
+    "top1": 0.030303030303030304,
+    "top3": 0.09090909090909091
+  },
+  "summary": {
+    "control": {
+      "n": 2,
+      "top1": 1,
+      "top3": 2
+    }
+  },
+  "rows": [
+    {
+      "id": "control-siren",
+      "set": "control",
+      "label": "alarm siren",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound effect is a classic, high-pitched alarm siren with an oscillating frequency.",
+      "picks": [
+        "alarm siren",
+        "phone ringing",
+        "car horn"
+      ],
+      "rank": 0
+    },
+    {
+      "id": "control-phone",
+      "set": "control",
+      "label": "phone ringing",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound effect is a quick, high-pitched alarm siren or buzzer.",
+      "picks": [
+        "alarm siren",
+        "phone ringing",
+        "game over jingle"
+      ],
+      "rank": 1
+    }
+  ]
+}
