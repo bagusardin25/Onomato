@@ -107,4 +107,24 @@ describe("FFT & acoustic features", () => {
     expect(aligned.r).toBeGreaterThan(0.99);
     expect(aligned.lagFrames).toBe(3);
   });
+  it("times the attack of a sequence of hits on its first significant hit, not on the loudest later one", () => {
+    const n = Math.round(SR * 0.7);
+    const x = new Float32Array(n);
+    for (const [t, amp] of [[0, 0.3], [0.2, 0.5], [0.4, 0.9]] as const) {
+      const s0 = Math.round(t * SR);
+      for (let i = 0; i < Math.round(0.08 * SR) && s0 + i < n; i++) {
+        const env = Math.min(1, i / (0.002 * SR)) * Math.exp(-i / (0.02 * SR));
+        x[s0 + i] += Math.sin((2 * Math.PI * 900 * i) / SR) * amp * env;
+      }
+    }
+    const f = computeFeatures([x], SR);
+    expect(f.attackSec).toBeGreaterThan(0.15);
+    expect(f.firstEventAttackSec).toBeLessThan(0.01);
+
+    // A single swell keeps its long attack under both measures.
+    const swell = Float32Array.from({ length: Math.round(SR * 0.8) }, (_, i) => Math.sin((2 * Math.PI * 300 * i) / SR) * Math.min(1, i / (0.5 * SR)) * 0.5);
+    const g = computeFeatures([swell], SR);
+    expect(g.attackSec).toBeGreaterThan(0.3);
+    expect(g.firstEventAttackSec).toBeGreaterThan(0.3);
+  });
 });

@@ -70,6 +70,17 @@ describe("Vocal contour extraction & Gate D", () => {
     expect(resample(buf, SR, 16000).length).toBeCloseTo(16000 * 1.2, -2);
   });
 
+  it("resample removes content above the new Nyquist instead of aliasing it (critic hears the real sound)", () => {
+    const rms = (a: Float32Array) => Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length);
+    const tone = (f: number) => Float32Array.from({ length: SR }, (_, i) => Math.sin((2 * Math.PI * f * i) / SR) * 0.5);
+    // 9 kHz would fold to 7 kHz at 16 kHz: it must be cut by > 40 dB.
+    const alias = rms(resample(tone(9000), SR, 16000)) / rms(tone(9000));
+    expect(20 * Math.log10(alias)).toBeLessThan(-40);
+    // 1 kHz passes essentially untouched.
+    const pass = rms(resample(tone(1000), SR, 16000)) / rms(tone(1000));
+    expect(Math.abs(20 * Math.log10(pass))).toBeLessThan(0.2);
+  });
+
   it("fails Gate D pitch anti-gaming check when output is unvoiced noise despite pitch binding", () => {
     const chirp = makeChirp(0.8, 440, 220);
     const rt = toRuntimeSketch(extractSketch(chirp, SR));

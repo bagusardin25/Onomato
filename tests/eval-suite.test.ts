@@ -58,7 +58,7 @@ describe("Stage 4 Evaluation: frozen 30-prompt set, baseline & listening tally",
     expect(h1).toBe(h2);
   });
 
-  it("computeEvalSummary accurately aggregates pass rates, repairs, per-gate fails, and critic blind-match", () => {
+  it("computeEvalSummary aggregates pass rates over completed prompts, reporting API errors apart", () => {
     const outcomes: EvalPromptOutcome[] = [
       {
         id: "f01",
@@ -150,10 +150,12 @@ describe("Stage 4 Evaluation: frozen 30-prompt set, baseline & listening tally",
     expect(s.total).toBe(4);
     expect(s.completed).toBe(3);
     expect(s.apiErrors).toBe(1);
+    expect(s.interrupted).toBe(0);
     expect(s.iteration1PassCount).toBe(1);
-    expect(s.iteration1PassRate).toBe(25);
+    expect(s.iteration1PassRate).toBe(33.3);
     expect(s.finalPassCount).toBe(2);
-    expect(s.finalPassRate).toBe(50);
+    expect(s.finalPassRate).toBe(66.7);
+    expect(s.byCategory.ambient.total).toBe(0);
     expect(s.meanRepairIterations).toBe(1.67);
     expect(s.perGateFailCounts).toEqual({ A: 0, B: 0, C: 1, D: 0 });
     expect(s.criticEvaluatedCount).toBe(2);
@@ -198,6 +200,63 @@ describe("Stage 4 Evaluation: frozen 30-prompt set, baseline & listening tally",
     expect(result.outcomes[0].ok).toBe(true);
     expect(result.outcomes[0].finalPass).toBe(true);
     expect(result.summary.finalPassRate).toBe(100);
+  });
+
+  it("runFrozenEval resumes completed prompts, counts quota-interrupted repairs as API errors, and stops on repeated errors", async () => {
+    const snowPatch = getCase("snow-footstep")!.patch;
+    const dataset: EvalPromptDataset = {
+      version: "test",
+      frozenAt: "2026-12-09",
+      description: "resume test",
+      prompts: [
+        { id: "t1", category: "foley", prompt: "qqv test one" },
+        { id: "t2", category: "foley", prompt: "qqv test two" },
+        { id: "t3", category: "ui", prompt: "qqv test three" },
+        { id: "t4", category: "ui", prompt: "qqv test four" },
+      ],
+    };
+    const prior: EvalPromptOutcome = {
+      id: "t1", category: "foley", prompt: "qqv test one", ok: true, latencyMs: 1, iteration1Pass: true, finalPass: true,
+      repairCount: 0, targetSource: "llm", ruleId: null, iteration1Gates: [], finalGates: [], failedDiagnostics: [],
+      trace: [{ iteration: 1, kind: "generate", pass: true, failedGates: [], diagnostics: [], modelId: "gemini-x", latencyMs: 5 }],
+      critic: null,
+    };
+    const json = (status: number, body: object) =>
+      new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+    const prompts: string[] = [];
+    const mockFetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      const body = JSON.parse(String(init?.body ?? "{}")) as { prompt: string };
+      prompts.push(`${url} ${body.prompt}`);
+      const quota = { error: "Upstream provider quota or rate limit reached.", code: "RATE_LIMITED" };
+      if (url === "/api/repair" || body.prompt !== "qqv test two") return json(429, quota);
+      // A design whose declared length (3–5 s) the 0.3 s footstep cannot meet: Gate C fails, a repair is needed.
+      return json(200, {
+        patch: snowPatch,
+        acousticTarget: { durationRangeSec: [3, 5], attackClass: "transient", spectralClass: "broadband", characterClass: "percussive" },
+        designNotes: "too short on purpose",
+        isFundamentalLimit: false,
+        provider: "google",
+        modelId: "gemini-y",
+        latencyMs: 7,
+      });
+    }) as unknown as typeof fetch;
+
+    const result = await runFrozenEval({ dataset, gitSha: "abc1234", fetchFn: mockFetch, prior: [prior], maxConsecutiveErrors: 2 });
+
+    // t1 reused without a call; t2 designed, then its repair hit the quota; t3 failed outright; t4 never started.
+    expect(prompts.some((p) => p.includes("qqv test one"))).toBe(false);
+    expect(prompts.some((p) => p.includes("qqv test four"))).toBe(false);
+    expect(result.outcomes.map((o) => o.id)).toEqual(["t1", "t2", "t3"]);
+    expect(result.outcomes[1].ok).toBe(true);
+    expect(result.outcomes[1].interrupted).toMatch(/Auto-repair 1\/3 stopped/);
+    expect(result.outcomes[2].ok).toBe(false);
+    expect(result.status).toBe("partial");
+    expect(result.summary.completed).toBe(1);
+    expect(result.summary.apiErrors).toBe(2);
+    expect(result.summary.interrupted).toBe(1);
+    expect(result.summary.finalPassRate).toBe(100);
+    expect(result.summary.modelsUsed).toEqual({ "gemini-x": 1, "gemini-y": 1 });
   });
 
   it("§6F offline baseline quantitatively proves vocal sketch beats text-only on Gate D", async () => {

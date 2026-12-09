@@ -60,15 +60,18 @@ describe("Headless render & verification of all 15 Lab cases", () => {
     expect(strictB.pass).toBe(false);
   });
 
-  it("Case #11 (vocal-beatbox-rain): passes Gates A, B, and D while surfacing the Gate C attack conflict", async () => {
+  it("Case #11 (vocal-beatbox-rain): the voice owns timing, the text owns timbre, so the conflict resolves and all gates pass", async () => {
     const c = LAB_CASES.find((x) => x.id === "vocal-beatbox-rain")!;
     const res = await verifyPatch(resolveCasePatch(c), { prompt: c.prompt });
-    expect(gateOf(res.report, "A").pass).toBe(true);
-    expect(gateOf(res.report, "B").pass).toBe(true);
-    expect(gateOf(res.report, "D").pass).toBe(true);
+    for (const g of ["A", "B", "C", "D"] as const) expect(gateOf(res.report, g).pass, `Gate ${g}`).toBe(true);
     const cGate = gateOf(res.report, "C");
-    expect(cGate.pass).toBe(false);
-    expect(cGate.checks.filter((ch) => !ch.pass).map((ch) => ch.id)).toEqual(["attack"]);
+    // The rain rule's 'medium' attack is superseded by the beatbox rhythm: shown as informational, checked in Gate D.
+    // (Measured to the loudest hit, ~650 ms in, which is exactly why a single attack number misreads multi-hit sounds.)
+    const attack = cGate.checks.find((ch) => ch.id === "attack")!;
+    expect(attack.label).toBe("Attack (from voice)");
+    expect(attack.pass).toBe(true);
+    expect(cGate.note).toMatch(/vocal sketch/);
+    expect(gateOf(res.report, "D").checks.find((ch) => ch.id === "rhythm")?.pass).toBe(true);
   });
 
   for (const [id, kind] of [

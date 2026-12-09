@@ -134,4 +134,31 @@ describe("Gates A, B, C & diagnostics", () => {
     });
     expect(brief.length).toBeGreaterThan(0);
   });
+  it("Gate C hands timing to the voice when a sketch is present, but still checks timbre", () => {
+    const f = computeFeatures([makeTone(0.5, 0.4, 4000, 0.05)], SR);
+    const target = { durationRangeSec: [3, 5] as [number, number], attackClass: "swell" as const, spectralClass: "bright" as const, characterClass: "tonal" as const };
+    expect(gateC(f, target, "rule").pass).toBe(false);
+    const voiced = gateC(f, target, "rule", { voiceTiming: true });
+    expect(voiced.pass).toBe(true);
+    expect(voiced.checks.find((c) => c.id === "attack")?.label).toBe("Attack (from voice)");
+    expect(voiced.diagnostics).toEqual([]);
+    // Timbre is still the text's job.
+    expect(gateC(f, { ...target, spectralClass: "sub_dark" }, "rule", { voiceTiming: true }).pass).toBe(false);
+  });
+
+  it("Gate C duration diagnostic names the source that stops too early", () => {
+    const f = computeFeatures([makeTone(2.2, 0.4, 500, 0.5)], SR);
+    const patch = normalizePatch({
+      durationSec: 5.5,
+      nodes: [
+        { id: "osc1", type: "oscillator", waveform: "sine", freqStart: 500, durationSec: 0.5, level: 0.5 },
+        { id: "env", type: "gain_envelope", attackSec: 1, holdSec: 2, decaySec: 1.5, sustainLevel: 0.7, releaseSec: 1.8 },
+      ],
+      connections: [{ from: "osc1", to: "env" }, { from: "env", to: "master" }],
+    }).patch!;
+    const res = gateC(f, { durationRangeSec: [3, 5], attackClass: "swell", spectralClass: "mid", characterClass: "tonal" }, "rule", { patch });
+    const msg = res.diagnostics.find((d) => d.includes("active duration"))!;
+    expect(msg).toContain("'osc1', ends at 0.50 s");
+    expect(msg).toContain("envelopes alone cannot lengthen the sound");
+  });
 });
