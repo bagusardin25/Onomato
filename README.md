@@ -37,12 +37,14 @@ _TODO: add captioned screenshots of the Studio (`/`), the Test & Failure Lab (`/
 
 ```mermaid
 flowchart LR
-    U["Text prompt"] --> PLAN["POST /api/generate (structured LLM output)"]
+    U["Text prompt"] --> RAG["Recipe retrieval: 1–2 closest hand-built patches"]
+    RAG --> PLAN["POST /api/generate (structured LLM output)"]
     U --> RULES["Intent rules → acoustic target (browser, deterministic)"]
     V["Vocal imitation (stays in browser)"] --> CX["Contour extraction: envelope, pitch, centroid, onsets"]
     CX -- "numeric summary only" --> PLAN
     PLAN --> SCHEMA["PatchGraphV1 + contour bindings"]
-    SCHEMA --> GATEA["Gate A: schema, DAG and safety bounds"]
+    SCHEMA --> FIX["Deterministic auto-fix + voice-follow pass"]
+    FIX --> GATEA["Gate A: schema, DAG and safety bounds"]
     GATEA --> RENDER["OfflineAudioContext render (44.1 kHz)"]
     RENDER --> GATES["Gate B: headroom · Gate C: intent · Gate D: contour match"]
     RULES --> GATES
@@ -53,6 +55,8 @@ flowchart LR
     CRITIC -- "score < 7 (1 refinement)" --> REPAIR
     CRITIC -- "verified / skipped" --> STUDIO["Studio: play, knobs, variations, export"]
 ```
+
+**What the model is given, and what is checked deterministically.** The Architect gets the 13 node types, the gate rules and, for each request, the 1–2 hand-built recipes whose tags best match the prompt (IDF-weighted word overlap; a recipe is never returned for its own prompt, so Lab cases cannot be answered by copying). Its output then passes through a deterministic auto-fix (wrong parameter names such as `frequency` → `carrierFreq`, bindings on incompatible nodes, a node called `master`, dangling chains) and, with a vocal sketch, a voice-follow pass that guarantees the voice drives timing. Both report every change in the Studio trace.
 
 **Why verification runs in the browser.** `OfflineAudioContext` is a browser API, so rendering, contour extraction and every measurement happen client-side. The serverless routes only make short, single structured LLM calls. The buffer the gates measure is the exact buffer you hear and export, and your voice never has to be uploaded.
 
@@ -84,7 +88,7 @@ Contour bindings map your voice onto the graph deterministically: `envelope` →
 |---|---|---|
 | **A: Structure and safety** | Before render | Zod schema, valid node IDs, every source reaches `master`, no zero-delay cycles, clamped bounds (0.05–6 s, 20–20,000 Hz, Q ≤ 25, ≤ 24 nodes), bindings target compatible nodes |
 | **B: Audibility and headroom** | On the raw (pre-limiter) render | Not silent (peak ≥ −38 dBFS, −46 for intentionally quiet sounds), no hard clipping, no DC offset, no click at the end |
-| **C: Intent** | On the full render | Duration, attack class, spectral class and character class against a target from **deterministic keyword rules**. If no rule matches, the planner's own target is used and labelled `targetSource: "llm"` in the UI |
+| **C: Intent** | On the full render | Duration, attack class, spectral class and character class against a target from **deterministic keyword rules**. If no rule matches, the planner's own target is used and labelled `targetSource: "llm"` in the UI. With a vocal sketch, timing (duration, attack) belongs to the voice and is checked in Gate D; Gate C then checks timbre only |
 | **D: Contour match** | Only with a vocal sketch | Lag-aligned envelope correlation (r ≥ 0.75 within ±50 ms), onset count (±1) and median timing error (≤ 30 ms), relative pitch-shape correlation (r ≥ 0.70 over ≥ 8 voiced frames), input clarity (≥ 14 dB). Uses a dry render (reverb and delay muted) when spatial effects are present |
 
 Gates C and D do not grade the model against its own claims: Gate C targets come from rules written independently of the LLM, and Gate D compares the output with the user's recording.
@@ -95,6 +99,7 @@ Gates C and D do not grade the model against its own claims: Gate C targets come
 
 ## Features
 
+- **Game SFX library**: 8 hand-built one-click presets where procedural synthesis is strongest (coin pickup, platformer jump, damage hit, magic spell, teleport warp, game-over jingle, bubbles, cartoon punch). Each passes Gates A–C at a matched loudness, has 3–4 physical knobs, and doubles as a retrieval recipe for the model.
 - **Studio (`/`)**: vocal sketch recorder (click to start/stop, or upload a file) with level meter and contour preview, prompt bar with provider and BYOK settings, accessible macro knobs, oscilloscope + FFT spectrum + imitation-vs-output contour overlay, SVG signal-flow graph with a text-list view, live gate verdicts and repair timeline.
 - **Play 5 Variations**: re-seeds noise and grains and applies small bounded jitter to pitch, filter cutoff and timing.
 - **Export**: 44.1 kHz `.wav`, a standalone ES module with `playSound(ctx, macros)` that embeds **the same runtime the gates verified** (with a byte breakdown and an optional compact mode), patch JSON, and a compressed `#patch=...` share URL.
@@ -128,7 +133,7 @@ Following the organizers' guidance, Onomato is tested on **typical cases, confus
 | **Confusing (4)** | *"The sound of the color purple"* · *"Anxious elevator arriving slightly too late"* · *"Complete silence, then a tiny pin drop"* · Beatbox rhythm + *"rain on a tin roof"* (voice and text disagree) |
 | **Known failures (4)** | Intelligible speech (*"Hello world"*) · Solo Stradivarius violin · Coffee shop with 20 distinct conversations · Whispered imitation in a noisy room |
 
-All 15 shipped patches are **hand-authored** so the engine is proven independently of the model; real LLM runs on the same prompts are shown next to them, labelled **LLM-generated**. Live browser verification of all 15: **10 PASS · 3 LIMIT · 2 GATE FAIL**, each matching the case's documented expected outcome.
+All 15 shipped patches are **hand-authored** so the engine is proven independently of the model; real LLM runs on the same prompts are shown next to them, labelled **LLM-generated**. Headless verification of all 15: **11 PASS · 3 LIMIT · 1 GATE FAIL** (the whisper sketch is too quiet and noisy to follow, and Gate D says so), each matching the case's documented expected outcome.
 
 ### Text-only vs text + vocal sketch (offline baseline)
 
@@ -137,15 +142,29 @@ Measured with `npm run eval:baseline -- --offline-presets` ([`eval/results/basel
 | Pair | Condition | Gate D | Envelope r | Onsets (out/in · median error) |
 |---|---|---|---|---|
 | Laser ricochet | Text only | FAIL | 0.05 | 1/3 · 320 ms |
-| Laser ricochet | Text + vocal sketch | **PASS** | **0.98** | **3/3 · 0 ms** (pitch r = 0.90) |
+| Laser ricochet | Text + vocal sketch | **PASS** | **0.98** | **3/3 · 0 ms** (pitch r = 0.95) |
 | Rain on a tin roof | Text only | FAIL | 0.12 | 0/4 |
 | Rain on a tin roof | Text + vocal sketch | **PASS** | **0.89** | **4/4 · 0 ms** |
 
 ### Frozen 30-prompt eval set
 
-[`eval/prompts.json`](eval/prompts.json) holds 30 held-out prompts (6 each of foley, UI, sci-fi, ambient and abstract) with no overlap with the Lab presets, SHA-256 `8bb4baf6…3756c8`. It is committed before the first live run so the list cannot be chosen after seeing results. Every result file records the git SHA, prompts hash, model ID, per-prompt latency, iteration-1 vs final gate results and repair counts.
+[`eval/prompts.json`](eval/prompts.json) holds 30 held-out prompts (6 each of foley, UI, sci-fi, ambient and abstract) with no overlap with the Lab presets, SHA-256 `8bb4baf6…3756c8`. It is committed before the first live run so the list cannot be chosen after seeing results. Every result file records the git SHA (and whether the tree had uncommitted changes), prompts hash, LLM calls per model, per-prompt latency, iteration-1 vs final gate results and repair counts. Pass rates are over prompts that ran to completion: a prompt lost to an API error (quota, busy model, network), including a repair loop cut short by one, is listed as an API error rather than counted as a failure, and `--resume` re-runs exactly those prompts on the same code.
 
 _Live results: TODO, pending the first run with an API key._
+
+### Automated listening check (are the presets recognisable?)
+
+Gates prove a sound is safe and has the intended *shape*; they do not prove it is *recognisable*. `npm run listen:presets` renders every preset exactly as the Studio plays it and asks Gemini, which hears only the 16 kHz audio, to pick the 3 best labels out of 33 (every preset's label plus 16 common distractors). This is a closed-set identification design, so chance is known: 3% top-1 and 9% top-3. Two control sounds, a siren and a phone ring, check that the listener works at all.
+
+| Run (gemini-2.5-flash, each sound played twice) | Top-1 | Top-3 |
+|---|---|---|
+| Controls (siren, phone ring) | 1/2 | 2/2 |
+| Game SFX library (n = 8) | 0/8 | 3/8 |
+| Lab presets (n = 9; one call hit the daily quota) | 0/9 | 2/9 |
+| All presets (n = 17) | 0/17 | **5/17 (29%)**, binomial p = 0.015 vs chance |
+| Chance | 3% | 9% |
+
+So the presets are recognisable above chance in the top 3, but the listener never put the right label first, and we report it as it is ([result file](eval/results/listening-presets-2026-12-09-gemini-2.5-flash-x2.json)). The automated listener named both controls, but is unreliable on sub-second sounds: it described a punch whose energy sits at 40–110 Hz as "a high-pitched, pleasant chime", and it pulls toward game-sound labels. So this check is a coarse alarm, not a score, and the human test below is the deciding measure. Running it found a real bug: critic audio was downsampled behind a 12 dB/octave filter, so square-wave and noise harmonics folded back as aliasing the critic heard but users never did. It is now a windowed-sinc filter with a test that 9 kHz is cut by more than 40 dB.
 
 ### Blind human listening test
 
@@ -155,7 +174,7 @@ _Results: TODO, pending responses from 3–5 non-team listeners._
 
 ### Automated tests
 
-`npm test` runs **11 Vitest files, 65 tests, all passing**: FFT and feature math, all four gates, intent rules, YIN and contour extraction, WAV encoding, the executable JS export, URL compaction, API routes (missing key, rate limit, oversized WAV, invalid JSON), the closed-loop pipeline with mocked models, the eval suite, and **headless renders of all 15 Lab patches** through `node-web-audio-api`. `typecheck`, `lint` and `build` are clean.
+`npm test` runs **16 Vitest files, 102 tests, all passing**: FFT and feature math (including the anti-alias resampler and first-hit attack timing), all four gates, intent rules, YIN and contour extraction, WAV encoding, the executable JS export, URL compaction, API routes (missing key, rate limit, oversized WAV, invalid JSON, model failover on 503), the closed-loop pipeline with mocked models, the eval suite, a guard that the LLM-facing schema stays within Gemini's structured-output limits, the structural auto-fix, an end-to-end voice-follow check that turns a real failing model output into a Gate D pass, recipe retrieval (including that no recipe is ever returned for its own prompt), the Game SFX library, a check that every preset plays exactly as authored at its default knob positions, and **headless renders of all 15 Lab patches** through `node-web-audio-api`. `typecheck`, `lint` and `build` are clean.
 
 ### Measured footprint
 
@@ -189,7 +208,7 @@ npm run dev
 
 Open http://localhost:3000. Without an API key, everything except live generation, repair and the critic works.
 
-To enable generation, create `.env.local` in the project root (it is gitignored):
+To enable generation, create `.env.local` (or `.env`) in the project root; both are gitignored:
 
 ```bash
 # At least one provider. Gemini is the default and the only one that powers the audio critic.
@@ -198,12 +217,13 @@ OPENAI_API_KEY=...                 # optional fallback
 DEEPSEEK_API_KEY=...               # optional fallback
 
 # Optional model overrides (defaults shown)
-GEMINI_MODEL=gemini-3.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FALLBACK_MODELS=gemini-2.5-flash,gemini-3.1-flash-lite,gemini-flash-lite-latest
 OPENAI_MODEL=gpt-4.1-mini
 DEEPSEEK_MODEL=deepseek-flash
 ```
 
-Providers are tried in order Gemini → OpenAI → DeepSeek. Users can also paste their own key in the Studio (BYOK); it is sent per request in the `x-byok-key` header and is never stored or logged.
+Each request tries the Gemini models in order, then OpenAI, then DeepSeek, within one 52-second budget. A busy (503), rate-limited, timed-out or unparseable model hands over to the next one immediately instead of retrying. Free-tier Gemini quotas are per model, so the chain also multiplies daily capacity. Users can also paste their own key in the Studio (BYOK); it is sent per request in the `x-byok-key` header and is never stored or logged.
 
 ### Scripts
 
@@ -214,11 +234,13 @@ Providers are tried in order Gemini → OpenAI → DeepSeek. Users can also past
 | `npm run typecheck` | `next typegen` + `tsc --noEmit` |
 | `npm run lint` | ESLint |
 | `npm run build:runtime` | Strip types from `runtime.ts` into `public/onomato-runtime.mjs`, the file every JS export embeds |
-| `npm run record:traces` | Run the 15 Lab prompts through the real API routes and gates, save to `src/lib/presets/recorded-traces.json` (needs a key) |
+| `npm run record:traces` | Run the 15 Lab prompts through the real API routes and gates, save to `src/lib/presets/recorded-traces.json` (needs a key; `-- --missing` resumes) |
 | `npm run import:sketches` | Import real vocal recordings for cases 7/11/15 and recalibrate Gate D (`-- --calibrate-only` to measure current fixtures) |
-| `npm run eval:run` | Run the frozen 30-prompt eval, write to `eval/results/` (needs a key) |
+| `npm run eval:run` | Run the frozen 30-prompt eval, write to `eval/results/` after every prompt (needs a key; `-- --critic`, `-- --resume`) |
+| `npm run quota:check` | Send one tiny request to each Gemini model in the chain and report which can answer now |
 | `npm run eval:baseline` | Text-only vs vocal-sketch baseline (`-- --offline-presets` for the zero-key version) |
 | `npm run eval:listening` | Merge `/listen` tallies into `eval/listening-test.json` |
+| `npm run listen:presets` | Closed-set blind identification of every preset by Gemini, with controls (`-- --set=library`, `-- --repeat=2`, `-- --critic`; needs a key) |
 
 ### API routes
 
@@ -267,7 +289,7 @@ tests/                        # Vitest suite
 |---|---|
 | Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript 6.0 |
 | Styling | Tailwind CSS 4.3 |
-| AI | Vercel AI SDK 7 with Google Gemini (default `gemini-3.5-flash`), OpenAI and DeepSeek providers; structured output validated with Zod 4 |
+| AI | Vercel AI SDK 7 with Google Gemini (`gemini-3.5-flash-lite` first, then a fallback chain), OpenAI and DeepSeek providers; structured output validated with Zod 4 |
 | Audio | Native Web Audio API (`OfflineAudioContext`, `AnalyserNode`, `ConvolverNode`, `WaveShaperNode`, `MediaRecorder`), HTML canvas, SVG |
 | Sharing | lz-string (compressed URL hash); no database, no accounts |
 | Tests | Vitest 5, `node-web-audio-api` for headless rendering |

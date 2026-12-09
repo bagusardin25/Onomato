@@ -47,3 +47,7 @@ next-env.d.ts
 *.md
 !/README.md
 
+# local editor / agent configs
+.claude/
+
+
