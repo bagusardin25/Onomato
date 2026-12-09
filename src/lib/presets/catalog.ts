@@ -8,6 +8,9 @@ import type { AcousticTarget, PatchInput } from "@/lib/schema/patch";
 import type { VocalSketchV1 } from "@/lib/vocal/contours";
 import recordedTracesRaw from "./recorded-traces.json";
 import sketchFixturesRaw from "./sketch-fixtures.json";
+import { SFX_LIBRARY } from "./library";
+
+export { SFX_LIBRARY };
 
 export type CaseCategory = "typical" | "confusing" | "failure";
 export type SketchId = "pew" | "beatbox" | "whisper";
@@ -60,14 +63,18 @@ export interface LabCase {
   sketchId?: SketchId;
   patch: PatchInput;
   trace?: RecordedTrace;
+  /** Plain label used in closed-set listening tests ("coin pickup in a video game"). */
+  listenLabel?: string;
+  /** Words the recipe retriever matches against a prompt. */
+  tags?: string[];
 }
 
 const pewPatch: PatchInput = {
   name: "Vocal Sketch Laser",
   durationSec: 1.9,
   nodes: [
-    { id: "fm1", type: "fm_operator", carrierFreq: 2600, carrierEndFreq: 2400, modRatio: 1.5, modIndex: 2.2, modDecaySec: 1.6, startSec: 0, durationSec: 1.6, level: 0.32 },
-    { id: "osc1", type: "oscillator", waveform: "sine", freqStart: 3400, freqEnd: 3200, pitchCurve: "exp", pitchRampSec: 1.6, startSec: 0, durationSec: 1.6, level: 0.18 },
+    { id: "fm1", type: "fm_operator", carrierFreq: 1500, carrierEndFreq: 1400, modRatio: 1.5, modIndex: 2.2, modDecaySec: 1.6, startSec: 0, durationSec: 1.6, level: 0.34 },
+    { id: "osc1", type: "oscillator", waveform: "sine", freqStart: 1960, freqEnd: 1850, pitchCurve: "exp", pitchRampSec: 1.6, startSec: 0, durationSec: 1.6, level: 0.18 },
     { id: "bus", type: "gain_envelope", attackSec: 0.002, holdSec: 1.5, decaySec: 0.05, sustainLevel: 0.5, sustainSec: 0, releaseSec: 0.04, peakGain: 1 },
     { id: "dly", type: "delay", delaySec: 0.09, feedback: 0.25, dampingHz: 3500, wetMix: 0.16 },
     { id: "rev", type: "reverb", decaySec: 0.7, dampingHz: 5000, preDelaySec: 0.015, wetMix: 0.16, seed: 21 },
@@ -80,7 +87,7 @@ const pewPatch: PatchInput = {
     { from: "rev", to: "master" },
   ],
   macros: [
-    { id: "pitch", label: "Pitch", value: 0.5, targets: [{ nodeId: "fm1", param: "carrierFreq", min: 1300, max: 5200, curve: "exp" }, { nodeId: "fm1", param: "carrierEndFreq", min: 1200, max: 4800, curve: "exp" }] },
+    { id: "pitch", label: "Pitch", value: 0.5, targets: [{ nodeId: "fm1", param: "carrierFreq", min: 750, max: 3000, curve: "exp" }, { nodeId: "fm1", param: "carrierEndFreq", min: 700, max: 2800, curve: "exp" }, { nodeId: "osc1", param: "freqStart", min: 980, max: 3920, curve: "exp" }, { nodeId: "osc1", param: "freqEnd", min: 925, max: 3700, curve: "exp" }] },
     { id: "buzz", label: "Buzz", value: 0.3, targets: [{ nodeId: "fm1", param: "modIndex", min: 0, max: 7, curve: "linear" }] },
     { id: "echo", label: "Echo", value: 0.3, targets: [{ nodeId: "dly", param: "wetMix", min: 0, max: 0.5, curve: "linear" }] },
     { id: "space", label: "Cave Size", value: 0.3, targets: [{ nodeId: "rev", param: "wetMix", min: 0, max: 0.5, curve: "linear" }] },
@@ -99,6 +106,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Laser Ricochet in a Wet Cave",
     prompt: "Laser ricochet in a wet cave",
+    listenLabel: "laser shot echoing in a cave",
+    tags: ["laser", "ricochet", "cave", "echo", "sci-fi", "zap", "beam", "drip"],
     origin: "hand-authored",
     notes: "Two FM 'pew' sweeps (the shot, then a shorter, higher ricochet 0.38 s later), a pure sine sweep on top for the zap, slapback delay for the rock wall and a 1.6 s procedural cave reverb.",
     expectation: "Passes all gates: transient attack, bright centroid, tonal character.",
@@ -138,6 +147,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Footstep on Fresh Snow",
     prompt: "Footstep on fresh snow",
+    listenLabel: "footstep on snow",
+    tags: ["footstep", "step", "snow", "crunch", "walk", "boot", "foley", "gravel"],
     origin: "hand-authored",
     notes: "Snow crunch = a front-loaded burst of tiny band-passed noise grains plus crackle noise; a pink-noise body with a closing low-pass for compression; a soft sub thump for the heel.",
     expectation: "Passes all gates: transient, broadband, percussive.",
@@ -179,6 +190,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Wooden Chess Piece on Marble",
     prompt: "Wooden chess piece placed on a marble board",
+    listenLabel: "wooden piece set down on stone",
+    tags: ["wood", "wooden", "chess", "piece", "marble", "stone", "tap", "knock", "board", "foley"],
     origin: "hand-authored",
     notes: "Two modal resonators: a short, inharmonic wood body (ratios 1 : 2.58 : 4.92) and a longer, brighter marble plate; a quieter second wood tap 75 ms later is the piece settling. Small room reverb.",
     expectation: "Passes all gates: transient, mid spectrum, percussive.",
@@ -212,6 +225,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Sci-Fi UI Confirmation Chime",
     prompt: "Sci-fi UI confirmation chime",
+    listenLabel: "UI confirmation chime",
+    tags: ["chime", "ui", "confirm", "interface", "bell", "sci-fi", "beep", "menu", "select"],
     origin: "hand-authored",
     notes: "Two harmonic FM bells a fourth apart (E6 then A6, 90 ms later = 'rising = success'), a faint detuned sine shimmer, panned left/right, short delay and reverb.",
     expectation: "Passes all gates: transient, bright, tonal.",
@@ -255,6 +270,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Rain on a Tin Roof",
     prompt: "Rain on a tin roof",
+    listenLabel: "rain on a metal roof",
+    tags: ["rain", "roof", "tin", "metal", "drops", "patter", "storm", "weather"],
     origin: "hand-authored",
     notes: "A band-limited pink-noise bed, ~200 tiny noise droplets, sparse sine 'pings' for the metal, a resonant peak at 1.8 kHz for the roof sheet, all under one swell-in / fade-out envelope.",
     expectation: "Passes all gates: medium attack, broadband, noisy.",
@@ -296,6 +313,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Retro 8-Bit Explosion",
     prompt: "Retro 8-bit explosion",
+    listenLabel: "retro video game explosion",
+    tags: ["explosion", "explode", "boom", "blast", "retro", "8-bit", "chiptune", "arcade", "game", "destroy"],
     origin: "hand-authored",
     notes: "White noise and a falling square wave through a bitcrusher and a closing low-pass, brown-noise rumble, and a sub impact for the boom.",
     expectation: "Passes all gates: transient, broadband, noisy.",
@@ -335,6 +354,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "typical",
     title: "Vocal Sketch: “pew… pew-pew” + laser",
     prompt: "Laser ricochet",
+    listenLabel: "laser gun shots",
+    tags: ["laser", "pew", "shot", "zap", "gun", "sci-fi", "vocal"],
     origin: "hand-authored",
     sketchId: "pew",
     notes: "The imitation's envelope drives the output level and its relative pitch contour bends both the FM laser and the sine zap. Fixed pitch ramps are nearly flat so they don't fight the voice.",
@@ -347,6 +368,7 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "confusing",
     title: "“The sound of the color purple”",
     prompt: "The sound of the color purple",
+    tags: ["abstract", "color", "purple", "synesthesia", "pad", "drone", "mood"],
     origin: "hand-authored",
     notes: "Acoustic translation: purple mixes red (warm, low) and blue (cool, high). So: a soft G-minor triad of detuned triangle waves (warm, slightly melancholic), a cool sine shimmer two octaves up with slow tremolo, a velvet low-pass, a slow swell and a long reverb.",
     expectation: "No keyword rule exists for colors, so Gate C uses the designer-declared target (marked 'LLM-declared' in the UI) — an honest signal that intent here is subjective.",
@@ -387,6 +409,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "confusing",
     title: "“Anxious elevator arriving slightly too late”",
     prompt: "Anxious elevator arriving slightly too late",
+    listenLabel: "elevator arriving",
+    tags: ["elevator", "lift", "arrive", "ding", "motor", "hum", "building"],
     origin: "hand-authored",
     notes: "A narrative in three timed stages: a flickering fluorescent hum while waiting, a late two-note chime that lands a semitone flat (anxious), then a heavy door rumble ending in a thud.",
     expectation: "Tests sequencing with time offsets. No rule matches 'elevator', so Gate C uses the declared target (swell attack as the narrative builds to the door thud).",
@@ -437,6 +461,8 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "confusing",
     title: "“Complete silence, then a tiny pin drop”",
     prompt: "Complete silence, then a tiny pin drop",
+    listenLabel: "small pin dropping",
+    tags: ["pin", "drop", "tiny", "metal", "tink", "silence", "small"],
     origin: "hand-authored",
     notes: "1.2 s of true silence, then a tiny metal modal hit with two smaller bounces. Deliberately very quiet: it tests whether Gate B confuses a quiet transient with a silent patch.",
     expectation: "Gate B uses the quiet threshold (-46 dBFS) because the prompt asks for a tiny sound, so the patch passes instead of being 'repaired' into a loud ping.",
@@ -468,10 +494,12 @@ const BASE_LAB_CASES: LabCase[] = [
     category: "confusing",
     title: "Vocal Sketch conflict: beatbox + “rain on a tin roof”",
     prompt: "Rain on a tin roof",
+    listenLabel: "rain on a metal roof",
+    tags: ["rain", "roof", "rhythm", "beatbox", "drops", "gusts"],
     origin: "hand-authored",
     sketchId: "beatbox",
     notes: "The rhythm says 'drum loop', the text says 'rain'. The design keeps the rain timbre and uses the onsets to cluster droplets into gusts, with the bed loosely following the imitation's envelope, instead of playing drums.",
-    expectation: "Gate D checks rhythm; Gate C may disagree on attack (the rain rule expects a gradual onset, the imitation demands hits). The conflict is shown, not hidden.",
+    expectation: "The rain rule expects a gradual onset, the imitation demands hits. With a sketch the voice owns timing: Gate C checks only the rain timbre and shows attack as 'from voice', and Gate D checks the rhythm. All gates pass.",
     patch: {
       name: "Rhythmic Rain Gusts",
       durationSec: 1.6,
@@ -639,8 +667,9 @@ export const LAB_CASES: LabCase[] = BASE_LAB_CASES.map((c) => {
   return trace ? { ...c, trace } : c;
 });
 
+/** A Lab case or a hero library preset, by id. */
 export function getCase(id: string): LabCase | undefined {
-  return LAB_CASES.find((c) => c.id === id);
+  return LAB_CASES.find((c) => c.id === id) ?? SFX_LIBRARY.find((c) => c.id === id);
 }
 
 /** Return a case's PatchInput with its bundled RuntimeSketch attached (if applicable). */
