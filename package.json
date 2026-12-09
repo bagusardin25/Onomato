@@ -1,0 +1,50 @@
+{
+  "name": "onomato",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Make the sound with your mouth. Say what it is. Onomato compiles vocal imitations and text into editable, verified Web Audio synthesizer graphs.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:runtime": "node scripts/build-runtime.mjs",
+    "predev": "node scripts/build-runtime.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/build-runtime.mjs",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "record:traces": "node scripts/record-lab-traces.mjs",
+    "import:sketches": "node scripts/import-vocal-sketches.mjs",
+    "eval:run": "node scripts/run-eval.mjs",
+    "eval:baseline": "node scripts/run-baseline.mjs",
+    "eval:listening": "node scripts/merge-listening.mjs"
+  },
+  "dependencies": {
+    "@ai-sdk/deepseek": "3.0.96",
+    "@ai-sdk/google": "4.0.136",
+    "@ai-sdk/openai": "4.0.132",
+    "ai": "7.1.3",
+    "lz-string": "1.5.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "node-web-audio-api": "^2.3.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "~6.0.3",
+    "vite": "8.4.2",
+    "vitest": "5.1.2"
+  }
+}
