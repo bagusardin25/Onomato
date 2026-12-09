@@ -1,0 +1,41 @@
+{
+  "version": "1.0",
+  "frozenAt": "2026-12-09",
+  "description": "Frozen 30-prompt held-out evaluation set for Onomato (6 foley, 6 UI, 6 sci-fi, 6 ambient, 6 abstract). Committed to git prior to the first eval run so prompt selection cannot be cherry-picked.",
+  "prompts": [
+    { "id": "f01", "category": "foley", "prompt": "Heavy leather boot stepping onto wet gravel" },
+    { "id": "f02", "category": "foley", "prompt": "Glass marble dropping and bouncing twice on ceramic tile" },
+    { "id": "f03", "category": "foley", "prompt": "Old iron cellar door slamming shut in a concrete hallway" },
+    { "id": "f04", "category": "foley", "prompt": "Brass coin spinning down to a flat settle on a wooden table" },
+    { "id": "f05", "category": "foley", "prompt": "Small pebble splashing into a deep stone well" },
+    { "id": "f06", "category": "foley", "prompt": "Dry autumn twigs snapping underfoot in a quiet forest" },
+
+    { "id": "u01", "category": "ui", "prompt": "Crisp tactile mechanical switch click for a toggle button" },
+    { "id": "u02", "category": "ui", "prompt": "Warm two-note success chime for completing a level" },
+    { "id": "u03", "category": "ui", "prompt": "Soft muted error thud when an invalid action is blocked" },
+    { "id": "u04", "category": "ui", "prompt": "Bright crystalline notification ping with subtle stereo sparkle" },
+    { "id": "u05", "category": "ui", "prompt": "Quick airy swoosh for dismissing a mobile card" },
+    { "id": "u06", "category": "ui", "prompt": "Subtle double-tap confirmation blip for a smartwatch" },
+
+    { "id": "s01", "category": "scifi", "prompt": "Handheld plasma blaster shot with metallic cooling hiss" },
+    { "id": "s02", "category": "scifi", "prompt": "Energy shield powering up into a stable humming field" },
+    { "id": "s03", "category": "scifi", "prompt": "Spaceship airlock depressurizing with a sharp hiss and clunk" },
+    { "id": "s04", "category": "scifi", "prompt": "Retro arcade power-up arpeggio chirp" },
+    { "id": "s05", "category": "scifi", "prompt": "Distant orbital cannon detonation echoing across steel hull" },
+    { "id": "s06", "category": "scifi", "prompt": "Urgent sci-fi reactor warning alarm pulse" },
+
+    { "id": "a01", "category": "ambient", "prompt": "Steady winter wind howling through narrow mountain rocks" },
+    { "id": "a02", "category": "ambient", "prompt": "Crackling wood campfire on a calm night" },
+    { "id": "a03", "category": "ambient", "prompt": "Distant rolling thunder rumble after a storm flash" },
+    { "id": "a04", "category": "ambient", "prompt": "Deep submarine engine drone reverberating underwater" },
+    { "id": "a05", "category": "ambient", "prompt": "Gentle spring drizzle tapping on broad garden leaves" },
+    { "id": "a06", "category": "ambient", "prompt": "Continuous fluorescent hallway hum with a faint electrical buzz" },
+
+    { "id": "x01", "category": "abstract", "prompt": "The sound of a memory suddenly clicking back into focus" },
+    { "id": "x02", "category": "abstract", "prompt": "Crystallized sunlight melting into warm honey" },
+    { "id": "x03", "category": "abstract", "prompt": "Gravity reversing for two seconds inside an empty room" },
+    { "id": "x04", "category": "abstract", "prompt": "A polite ghost clearing its throat behind a velvet curtain" },
+    { "id": "x05", "category": "abstract", "prompt": "Time slowing down just before a fragile vase hits the floor" },
+    { "id": "x06", "category": "abstract", "prompt": "Neon static flickering to life on a rain-slicked midnight sign" }
+  ]
+}

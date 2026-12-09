@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0",
+  "mode": "preset-offline",
+  "timestampIso": "2026-12-09T11:38:09.416Z",
+  "modelId": "hand-authored-presets",
+  "provider": "local",
+  "pairs": [
+    {
+      "id": "pew-laser",
+      "sketchId": "pew",
+      "sketchSource": "synthetic-stand-in",
+      "prompt": "Laser ricochet in a wet cave",
+      "textOnly": {
+        "gateDPass": false,
+        "usedDryPass": true,
+        "snrDb": 59.2,
+        "envelopeR": 0.05,
+        "envelopeLagMs": -50,
+        "onsetsOut": 1,
+        "onsetsIn": 3,
+        "onsetMedianErrMs": 320,
+        "pitchR": null,
+        "pitchFrames": null,
+        "pitchSkipped": true,
+        "ok": true
+      },
+      "withVocal": {
+        "gateDPass": true,
+        "usedDryPass": true,
+        "snrDb": 59.2,
+        "envelopeR": 0.98,
+        "envelopeLagMs": -10,
+        "onsetsOut": 3,
+        "onsetsIn": 3,
+        "onsetMedianErrMs": 0,
+        "pitchR": 0.9,
+        "pitchFrames": 50,
+        "pitchSkipped": false,
+        "ok": true
+      },
+      "deltas": {
+        "envelopeR": 0.93,
+        "onsetMedianErrMs": -320,
+        "pitchR": null
+      }
+    },
+    {
+      "id": "beatbox-rain",
+      "sketchId": "beatbox",
+      "sketchSource": "synthetic-stand-in",
+      "prompt": "Rain on a tin roof",
+      "textOnly": {
+        "gateDPass": false,
+        "usedDryPass": true,
+        "snrDb": 49.9,
+        "envelopeR": 0.12,
+        "envelopeLagMs": 50,
+        "onsetsOut": 0,
+        "onsetsIn": 4,
+        "onsetMedianErrMs": null,
+        "pitchR": null,
+        "pitchFrames": null,
+        "pitchSkipped": true,
+        "ok": true
+      },
+      "withVocal": {
+        "gateDPass": true,
+        "usedDryPass": true,
+        "snrDb": 49.9,
+        "envelopeR": 0.89,
+        "envelopeLagMs": -10,
+        "onsetsOut": 4,
+        "onsetsIn": 4,
+        "onsetMedianErrMs": 0,
+        "pitchR": null,
+        "pitchFrames": null,
+        "pitchSkipped": true,
+        "ok": true
+      },
+      "deltas": {
+        "envelopeR": 0.77,
+        "onsetMedianErrMs": null,
+        "pitchR": null
+      }
+    }
+  ]
+}

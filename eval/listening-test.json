@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "status": "awaiting_responses",
+  "protocolVersion": "1.0-pilot-presets",
+  "updatedAt": "2026-12-09T11:35:00.000Z",
+  "participantCount": 0,
+  "task1": {
+    "correct": 0,
+    "total": 0,
+    "accuracyPct": null,
+    "chanceBaselinePct": 25,
+    "binomialPValueVsChance": null,
+    "perItem": {}
+  },
+  "task2": {},
+  "tallies": []
+}
