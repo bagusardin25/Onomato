@@ -22,6 +22,7 @@ export const ARCHITECT_SYSTEM_PROMPT = `You are Onomato's DSP Synthesizer Archit
      - lfo: rateHz (0.1..40), depth, waveform, targetNodeId, targetParam (frequency|gain|detune)
      - panner: pan (-1..1)
 4. **Physical Macros (4–5 knobs):** Define intuitive human controls (e.g. Pitch, Hardness, Cave Size, Crunch) mapping 0..1 to real numeric params on existing node IDs.
+   - Each target's "param" is the exact field name from the list above for that node's type (e.g. "freqStart", "carrierFreq", "baseFreq", "level", "peakGain", "wetMix", "decaySec"). Never "frequency", "gain", "volume", and never "nodeId.param".
 5. **Vocal Sketch Contour Bindings (CRITICAL when sketchSummary is present):**
    - Allowed bindings[] targets:
      - source="envelope": any non-lfo node (best on the main bus gain_envelope feeding master/FX; set depth 0.9–1.0 and keep the bus envelope flat/open during sketch duration so it doesn't fight the voice!)
@@ -31,14 +32,10 @@ export const ARCHITECT_SYSTEM_PROMPT = `You are Onomato's DSP Synthesizer Archit
    - Set patch.durationSec >= sketchSummary.durationSec + 0.3 (clamped <= 6.0) so reverb/release tails don't clip abruptly.
    - If sketchSummary.voicedRatio < 0.25 (unvoiced/percussive/whispered), DO NOT bind "pitch" — use "envelope", "onsets", or "centroid".
 6. **Honest Limits:** If the user requests intelligible human speech, solo expressive acoustic violin/orchestra, or distinct crowd conversations, still craft a best-effort procedural approximation AND set isFundamentalLimit=true with a clear limitReason.
+7. **Compact JSON:** For each node include ONLY the fields its type uses (listed above). Omit every other field; do not fill unused fields with 0. Never name a node "master" (that is the output you connect to).
 
-## Few-Shot Reference Recipes
-Example A (Text-only foley — "Wooden chess piece on marble"):
-- 2 modal_resonators (wood baseFreq 820 ratios [1,2.58,4.92] level 0.36; marble baseFreq 1450 ratios [1,2.32,3.9,5.6] level 0.22) + subtle settle tap at startSec 0.075 -> short reverb (decaySec 0.5, wetMix 0.12) -> master.
-
-Example B (Vocal Sketch — "Laser ricochet" + voiced 3-syllable sketch dur 1.5s):
-- fm_operator (id "fm1", carrierFreq 2600, carrierEndFreq 2400, modRatio 1.5, modIndex 2.2, durationSec 1.6, level 0.32) + oscillator (id "osc1", sine 3400->3200, durationSec 1.6, level 0.18) -> gain_envelope (id "bus", attackSec 0.002, holdSec 1.5, releaseSec 0.04) -> delay (wetMix 0.16) -> reverb (wetMix 0.16) -> master.
-- bindings: [{source:"envelope", targetNodeId:"bus", depth:1}, {source:"pitch", targetNodeId:"fm1", depth:1}, {source:"pitch", targetNodeId:"osc1", depth:1}].`;
+## Reference Recipes
+The user message may include 1–2 reference recipes retrieved for this request: complete hand-built patches that pass every gate. Treat them as worked examples of good layering (a transient layer + a body/tonal layer + an air/noise layer, each with its own envelope or filter, into a shared bus and optional space), realistic parameter ranges, and exact field names. Adapt them to the request; never return one unchanged unless it already is the requested sound.`;
 
 export const REPAIR_SYSTEM_PROMPT = `You are Onomato's DSP Repair Engineer. A synthesized PatchGraphV1 failed deterministic acoustic verification gates (or the audio critic).
 Your job: apply targeted, minimal fixes to resolve EVERY diagnostic while keeping the sound faithful to the prompt (and vocal sketch if present).
@@ -56,6 +53,8 @@ Repair Priorities:
   - Onsets mismatch: bind "onsets" to modal_resonator / sub_impact / granular_burst (densityCurve="onsets") with decay shorter than the gap between onsets.
   - Pitch correlation / untrackable output: ensure the pitch-bound node is a clean dominant tonal source (oscillator/fm_operator with moderate modIndex <= 3, flat fixed ramp freqStart≈freqEnd) with depth=1.0.
 
+Keep node IDs stable unless a diagnostic says otherwise, and make sure every connection, macro target, binding and LFO refers to a node that exists in your output.
+For each node include ONLY the fields its type uses; omit the rest.
 Return the complete repaired patch JSON matching the schema.`;
 
 export const BLIND_LISTENER_SYSTEM_PROMPT = `You are a blind acoustic listener evaluating an unlabeled short sound effect.
@@ -74,7 +73,11 @@ Compare what the blind listener heard against the intended prompt.
 - Give concrete PatchGraphV1 DSP fixes in dspFixes[] (filter cutoffs, node types, envelopes, reverb/delay, levels).
 - Set isFundamentalLimit=true ONLY when the request is fundamentally outside procedural Web Audio synthesis (intelligible speech, solo bowed acoustic strings/orchestra, distinct human conversations).`;
 
-export function buildGenerateUserPrompt(prompt: string, sketchSummary?: SketchSummary | null): string {
+export function buildGenerateUserPrompt(
+  prompt: string,
+  sketchSummary?: SketchSummary | null,
+  recipesBlock?: string,
+): string {
   const trimmed = prompt.trim();
   const parts: string[] = [];
   if (trimmed) {
@@ -91,6 +94,7 @@ export function buildGenerateUserPrompt(prompt: string, sketchSummary?: SketchSu
   } else {
     parts.push("No vocal sketch attached (text-only synthesis; leave bindings empty).");
   }
+  if (recipesBlock) parts.push(recipesBlock);
   return parts.join("\n\n");
 }
 

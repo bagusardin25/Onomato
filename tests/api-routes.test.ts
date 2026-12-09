@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bytesToBase64, encodeWav } from "@/lib/dsp/wav";
 import {
+  DEFAULT_GEMINI_CHAIN,
+  getGeminiModelChain,
+  PATCH_MAX_OUTPUT_TOKENS,
   resolveProviderCandidates,
   sanitizeErrorMessage,
 } from "@/lib/llm/providers";
@@ -96,6 +99,8 @@ describe("Stage 2 backend: rate limiting, providers, schemas & API routes", () =
     delete process.env.GEMINI_API_KEY;
     delete process.env.OPENAI_API_KEY;
     delete process.env.DEEPSEEK_API_KEY;
+    delete process.env.GEMINI_MODEL;
+    delete process.env.GEMINI_FALLBACK_MODELS;
   });
 
   it("enforces sliding-window rate limits and recovers after window expiry", () => {
@@ -117,7 +122,8 @@ describe("Stage 2 backend: rate limiting, providers, schemas & API routes", () =
 
   it("resolves BYOK & audio-capable providers properly", () => {
     const googleAuto = resolveProviderCandidates({ preference: "auto", byokKey: "AIzaFakeKeyForTest12345" });
-    expect(googleAuto.map((c) => c.provider)).toEqual(["google"]);
+    expect(new Set(googleAuto.map((c) => c.provider))).toEqual(new Set(["google"]));
+    expect(googleAuto.map((c) => c.modelId)).toEqual(DEFAULT_GEMINI_CHAIN);
 
     const audioForOpenAi = resolveProviderCandidates({
       preference: "openai",
@@ -125,6 +131,92 @@ describe("Stage 2 backend: rate limiting, providers, schemas & API routes", () =
       requireAudio: true,
     });
     expect(audioForOpenAi).toEqual([]);
+  });
+
+  it("builds the Gemini model chain from env overrides without duplicates", () => {
+    expect(getGeminiModelChain()).toEqual(DEFAULT_GEMINI_CHAIN);
+    process.env.GEMINI_MODEL = "gemini-x";
+    expect(getGeminiModelChain()).toEqual(["gemini-x", ...DEFAULT_GEMINI_CHAIN]);
+    process.env.GEMINI_FALLBACK_MODELS = "gemini-y, gemini-x ,";
+    expect(getGeminiModelChain()).toEqual(["gemini-x", "gemini-y"]);
+    process.env.GEMINI_FALLBACK_MODELS = "";
+    expect(getGeminiModelChain()).toEqual(["gemini-x"]);
+  });
+
+  it("POST /api/generate fails over to the next Gemini model when one is busy, fast", async () => {
+    process.env.GEMINI_API_KEY = "AIzaServerKeyForUnitTests123";
+    mockGenerateText
+      .mockRejectedValueOnce(new Error("This model is currently experiencing high demand (503)"))
+      .mockResolvedValueOnce({ output: SAMPLE_LLM_PATCH_RESPONSE });
+    const res = await generatePOST(
+      new Request("http://localhost/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: "Laser ricochet" }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as {
+      modelId: string;
+      fallbacks: string[];
+      acousticTarget: { durationRangeSec: number[] };
+      autoFixes: string[];
+    };
+    expect(data.modelId).toBe(DEFAULT_GEMINI_CHAIN[1]);
+    expect(data.fallbacks).toHaveLength(1);
+    expect(data.fallbacks[0]).toContain(DEFAULT_GEMINI_CHAIN[0]);
+    expect(data.acousticTarget.durationRangeSec).toEqual([0.1, 2]);
+    expect(data.autoFixes).toEqual([]);
+
+    const firstCall = mockGenerateText.mock.calls[0][0] as { maxOutputTokens: number; maxRetries: number; abortSignal: AbortSignal };
+    expect(firstCall.maxOutputTokens).toBe(PATCH_MAX_OUTPUT_TOKENS);
+    expect(firstCall.maxOutputTokens).toBeGreaterThanOrEqual(8000);
+    expect(firstCall.maxRetries).toBe(0);
+    expect(firstCall.abortSignal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("POST /api/generate sends retrieved reference recipes to the model (and can be switched off)", async () => {
+    process.env.GEMINI_API_KEY = "AIzaServerKeyForUnitTests123";
+    mockGenerateText.mockResolvedValue({ output: SAMPLE_LLM_PATCH_RESPONSE });
+    const call = async (body: object) => {
+      const res = await generatePOST(
+        new Request("http://localhost/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }),
+      );
+      expect(res.status).toBe(200);
+      return (await res.json()) as { recipes: { id: string }[] };
+    };
+    const on = await call({ prompt: "Bubbles popping in a fish tank" });
+    expect(on.recipes.map((r) => r.id)).toContain("sfx-bubble");
+    const sentOn = (mockGenerateText.mock.calls[0][0] as { prompt: string }).prompt;
+    expect(sentOn).toContain("Reference recipes");
+    expect(sentOn).toContain('"Cartoon bubbles popping"');
+
+    const off = await call({ prompt: "Bubbles popping in a fish tank", useRecipes: false });
+    expect(off.recipes).toEqual([]);
+    expect((mockGenerateText.mock.calls[1][0] as { prompt: string }).prompt).not.toContain("Reference recipes");
+    mockGenerateText.mockReset();
+  });
+
+  it("POST /api/generate auto-fixes structural slips and reports them", async () => {
+    process.env.GEMINI_API_KEY = "AIzaServerKeyForUnitTests123";
+    const sloppy = structuredClone(SAMPLE_LLM_PATCH_RESPONSE);
+    sloppy.patch.macros[0].targets[0].param = "fm1.frequency";
+    mockGenerateText.mockResolvedValueOnce({ output: sloppy });
+    const res = await generatePOST(
+      new Request("http://localhost/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: "Laser ricochet" }),
+      }),
+    );
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as { patch: { macros: { targets: { param: string }[] }[] }; autoFixes: string[] };
+    expect(data.patch.macros[0].targets[0].param).toBe("carrierFreq");
+    expect(data.autoFixes).toHaveLength(1);
   });
 
   it("POST /api/generate handles invalid JSON, validation errors, missing key, and valid BYOK generation", async () => {

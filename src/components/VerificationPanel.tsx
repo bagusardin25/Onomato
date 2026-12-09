@@ -266,8 +266,16 @@ export function VerificationPanel({
             {repairTrace.map((step) => {
               const llmDur = formatMs(step.latencyMs);
               const dspDur = formatMs(step.verifyMs);
+              const autoFixes = step.autoFixes ?? [];
+              const fallbacks = step.fallbacks ?? [];
+              const recipes = step.recipes ?? [];
               const hasDetails =
-                step.diagnostics.length > 0 || Boolean(step.note) || Boolean(step.designNotes);
+                step.diagnostics.length > 0 ||
+                Boolean(step.note) ||
+                Boolean(step.designNotes) ||
+                autoFixes.length > 0 ||
+                fallbacks.length > 0 ||
+                recipes.length > 0;
               const statusLabel = step.pass
                 ? step.kind === "critic-refine"
                   ? "REFINED"
@@ -335,6 +343,33 @@ export function VerificationPanel({
                       )}
                       {step.designNotes && (
                         <p className="text-[#5c6070] leading-snug">{step.designNotes}</p>
+                      )}
+                      {autoFixes.length > 0 && (
+                        <details className="text-[#4f5361]">
+                          <summary className="cursor-pointer leading-snug">
+                            Auto-fixed {autoFixes.length} structural slip{autoFixes.length === 1 ? "" : "s"} in the
+                            model&apos;s output
+                          </summary>
+                          <ul className="list-disc pl-4 mt-1 space-y-0.5">
+                            {autoFixes.slice(0, 8).map((f, i) => (
+                              <li key={i} className="leading-snug">
+                                {f}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                      {recipes.length > 0 && (
+                        <p className="text-[#6e7382] leading-snug">
+                          Reference recipe{recipes.length === 1 ? "" : "s"} given to the model:{" "}
+                          {recipes.map((r) => `“${r}”`).join(", ")}
+                        </p>
+                      )}
+                      {fallbacks.length > 0 && (
+                        <p className="text-[#6e7382] leading-snug">
+                          Answered by {step.modelId ?? "a backup model"} after {fallbacks.length} busy or failed
+                          model{fallbacks.length === 1 ? "" : "s"}
+                        </p>
                       )}
                     </div>
                   )}

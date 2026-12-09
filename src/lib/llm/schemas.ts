@@ -1,12 +1,27 @@
 import { z } from "zod";
-import { AcousticTargetSchema, NODE_TYPES, PatchInputSchema } from "@/lib/schema/patch";
+import {
+  AttackClass,
+  CharacterClass,
+  LIMITS,
+  NODE_TYPES,
+  PatchInputSchema,
+  SpectralClass,
+  type AcousticTarget,
+} from "@/lib/schema/patch";
 
 /**
  * Flat superset node schema for cross-provider structured output reliability
  * (Gemini, OpenAI, DeepSeek). Normalized & clamped afterwards by `normalizePatch()`.
+ *
+ * Gemini constraint: the LLM-facing schemas below must contain NO tuples and NO
+ * length/size limits (minItems/maxItems/minLength/maxLength). A tuple is rejected
+ * outright, and size limits on this many optional fields exceed Gemini's
+ * constrained-decoding state budget ("too many states for serving"). Limits are
+ * enforced after generation instead (`finalizeLlmPatchResponse`, `normalizePatch`,
+ * Gate A). `tests/llm-schema.test.ts` guards this.
  */
 export const LlmNodeSchema = z.object({
-  id: z.string().min(1).describe("Short unique node ID (not 'master')"),
+  id: z.string().describe("Short unique node ID (never 'master', which is the output)"),
   type: z.enum(NODE_TYPES),
   // Source / timing common
   startSec: z.number().optional(),
@@ -82,54 +97,103 @@ export const LlmNodeSchema = z.object({
   pan: z.number().optional(),
 });
 
+/** LLM-facing acoustic target: an array instead of a tuple (Gemini rejects tuple schemas). */
+export const LlmAcousticTargetSchema = z.object({
+  durationRangeSec: z
+    .array(z.number())
+    .describe("Exactly two numbers: [minimum, maximum] expected active duration in seconds"),
+  attackClass: AttackClass,
+  spectralClass: SpectralClass,
+  characterClass: CharacterClass,
+});
+export type LlmAcousticTarget = z.infer<typeof LlmAcousticTargetSchema>;
+
+/** Coerce the LLM's duration array into a sorted, clamped [min, max] tuple. */
+export function toAcousticTarget(t: LlmAcousticTarget): AcousticTarget {
+  const nums = t.durationRangeSec.filter((n) => Number.isFinite(n));
+  let lo = nums[0] ?? 0.2;
+  let hi = nums[1] ?? nums[0] ?? 2;
+  if (lo > hi) [lo, hi] = [hi, lo];
+  lo = Math.min(LIMITS.maxDurationSec, Math.max(LIMITS.minDurationSec, lo));
+  hi = Math.min(LIMITS.maxDurationSec, Math.max(lo, hi));
+  return {
+    durationRangeSec: [lo, hi],
+    attackClass: t.attackClass,
+    spectralClass: t.spectralClass,
+    characterClass: t.characterClass,
+  };
+}
+
 export const LlmPatchResponseSchema = z.object({
   patch: z.object({
-    name: z.string().min(1).max(80),
-    durationSec: z.number().min(0.05).max(6),
+    name: z.string().describe("Short patch name, at most 80 characters"),
+    durationSec: z.number().describe("Total length in seconds, 0.05–6"),
     loop: z.boolean().optional(),
-    nodes: z.array(LlmNodeSchema).min(1).max(20),
+    nodes: z.array(LlmNodeSchema).describe("1–20 nodes"),
     connections: z
-      .array(z.object({ from: z.string().min(1), to: z.string().min(1) }))
-      .min(1)
-      .max(40),
+      .array(z.object({ from: z.string(), to: z.string() }))
+      .describe("Audio edges; every source must reach 'master'"),
     macros: z
       .array(
         z.object({
-          id: z.string().min(1),
-          label: z.string().min(1).max(32),
-          value: z.number().min(0).max(1),
+          id: z.string(),
+          label: z.string(),
+          value: z.number(),
           targets: z
             .array(
               z.object({
-                nodeId: z.string().min(1),
-                param: z.string().min(1),
+                nodeId: z.string(),
+                param: z.string(),
                 min: z.number(),
                 max: z.number(),
                 curve: z.enum(["linear", "exp"]),
               }),
             )
-            .min(1)
-            .max(4),
+            .describe("1–4 targets; param must be a numeric field of that node's type"),
         }),
       )
-      .min(1)
-      .max(6),
+      .describe("4–6 physical knobs; value is the default position 0–1"),
     bindings: z
       .array(
         z.object({
           source: z.enum(["envelope", "pitch", "centroid", "onsets"]),
-          targetNodeId: z.string().min(1),
-          depth: z.number().min(0).max(1),
+          targetNodeId: z.string(),
+          depth: z.number(),
         }),
       )
       .optional(),
   }),
-  acousticTarget: AcousticTargetSchema,
-  designNotes: z.string().min(1).max(400),
+  acousticTarget: LlmAcousticTargetSchema,
+  designNotes: z.string().describe("At most 400 characters: which sound design choices you made and why"),
   isFundamentalLimit: z.boolean(),
-  limitReason: z.string().max(240).optional(),
+  limitReason: z.string().optional(),
 });
 export type LlmPatchResponse = z.infer<typeof LlmPatchResponseSchema>;
+
+export interface FinalLlmPatchResponse extends Omit<LlmPatchResponse, "acousticTarget"> {
+  acousticTarget: AcousticTarget;
+}
+
+/** Apply the limits the LLM-facing schema cannot carry (see header note). */
+export function finalizeLlmPatchResponse(v: LlmPatchResponse): FinalLlmPatchResponse {
+  return {
+    ...v,
+    patch: {
+      ...v.patch,
+      name: v.patch.name.trim().slice(0, 80) || "Untitled patch",
+      nodes: v.patch.nodes.slice(0, LIMITS.maxNodes),
+      connections: v.patch.connections.slice(0, 60),
+      macros: v.patch.macros.slice(0, 6).map((m) => ({
+        ...m,
+        label: m.label.slice(0, 32),
+        targets: m.targets.slice(0, 4),
+      })),
+    },
+    acousticTarget: toAcousticTarget(v.acousticTarget),
+    designNotes: v.designNotes.trim().slice(0, 400),
+    limitReason: v.limitReason?.slice(0, 240),
+  };
+}
 
 export const SketchSummarySchema = z.object({
   durationSec: z.number().min(0.05).max(6.5),
@@ -147,6 +211,8 @@ export const GenerateRequestSchema = z
     prompt: z.string().max(500).default(""),
     sketchSummary: SketchSummarySchema.nullable().optional(),
     provider: z.enum(["auto", "google", "openai", "deepseek"]).default("auto"),
+    /** Retrieve reference recipes for the prompt (on by default; off for ablation runs). */
+    useRecipes: z.boolean().default(true),
   })
   .refine((d) => d.prompt.trim().length > 0 || Boolean(d.sketchSummary), {
     message: "Provide either a text prompt or a vocal sketch summary.",

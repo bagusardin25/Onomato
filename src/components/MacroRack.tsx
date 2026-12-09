@@ -99,7 +99,8 @@ interface RotaryKnobProps {
 
 function polarToCartesian(cx: number, cy: number, r: number, deg: number) {
   const rad = ((deg - 90) * Math.PI) / 180;
-  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+  // Rounded so server (Node) and browser trig agree exactly; otherwise hydration warns on the last digit.
+  return { x: Math.round((cx + r * Math.cos(rad)) * 1000) / 1000, y: Math.round((cy + r * Math.sin(rad)) * 1000) / 1000 };
 }
 
 function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number) {

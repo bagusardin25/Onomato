@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { ProviderChoice } from "@/lib/pipeline/loop";
-import { LAB_CASES } from "@/lib/presets/catalog";
+import { LAB_CASES, SFX_LIBRARY } from "@/lib/presets/catalog";
 import {
   ActiveSketchStrip,
   useVocalCapture,
@@ -59,6 +59,23 @@ const VOCAL_PRESETS: { caseId: string; label: string }[] = [
   { caseId: "vocal-beatbox-rain", label: "“boots-tk” Rain" },
   { caseId: "vocal-whisper", label: "Whisper (Edge)" },
 ];
+
+function PresetChip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`rounded-full px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+        active
+          ? "bg-[#0d0d0f] text-white border-[#0d0d0f]"
+          : "bg-white hover:border-[#0d0d0f]/40 border-[#e4e6ee] text-[#373a45]"
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
 
 function bannerTone(kind: "info" | "warning" | "error" | "success") {
   switch (kind) {
@@ -357,8 +374,8 @@ export function PromptBar({
                 onChange={(e) => onProviderChange(e.target.value as ProviderChoice)}
                 className="rounded-xl border border-[#e4e6ee] bg-[#f4f5f9] px-3 py-2 text-xs text-[#0d0d0f]"
               >
-                <option value="auto">Auto (Gemini 3.5 Flash → fallback)</option>
-                <option value="google">Google Gemini (gemini-3.5-flash)</option>
+                <option value="auto">Auto (Gemini Flash-Lite chain → fallback)</option>
+                <option value="google">Google Gemini (Flash-Lite → 2.5 Flash chain)</option>
                 <option value="openai">OpenAI (gpt-4.1-mini)</option>
                 <option value="deepseek">DeepSeek (deepseek-flash)</option>
               </select>
@@ -487,36 +504,35 @@ export function PromptBar({
         <span aria-hidden="true" className="text-[#cdd1df] mx-0.5 select-none">
           ·
         </span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8a8fa0]">Game SFX</span>
+        {SFX_LIBRARY.map((c) => (
+          <PresetChip key={c.id} label={c.title} active={activeCaseId === c.id} onClick={() => onSelectPreset(c.id)} />
+        ))}
 
-        {textPresets.map((c) => {
-          const active = activeCaseId === c.id;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => onSelectPreset(c.id)}
-              className={`rounded-full px-2.5 py-1 text-xs font-medium border transition-colors cursor-pointer ${
-                active
-                  ? "bg-[#0d0d0f] text-white border-[#0d0d0f]"
-                  : "bg-white hover:border-[#0d0d0f]/40 border-[#e4e6ee] text-[#373a45]"
-              }`}
-            >
-              {c.title
-                .replace(/^Laser Ricochet in a Wet Cave$/i, "Cave Laser")
-                .replace(/^Footstep on Fresh Snow$/i, "Snow Step")
-                .replace(/^Wooden Chess Piece on Marble$/i, "Wood Chess")
-                .replace(/^Sci-Fi UI Confirmation Chime$/i, "UI Chime")
-                .replace(/^Rain on a Tin Roof$/i, "Tin Rain")
-                .replace(/^Retro 8-Bit Explosion$/i, "8-Bit Boom")}
-            </button>
-          );
-        })}
+        <span aria-hidden="true" className="text-[#cdd1df] mx-0.5 select-none">
+          ·
+        </span>
+        <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#8a8fa0]">Foley &amp; sci-fi</span>
+        {textPresets.map((c) => (
+          <PresetChip
+            key={c.id}
+            active={activeCaseId === c.id}
+            onClick={() => onSelectPreset(c.id)}
+            label={c.title
+              .replace(/^Laser Ricochet in a Wet Cave$/i, "Cave Laser")
+              .replace(/^Footstep on Fresh Snow$/i, "Snow Step")
+              .replace(/^Wooden Chess Piece on Marble$/i, "Wood Chess")
+              .replace(/^Sci-Fi UI Confirmation Chime$/i, "UI Chime")
+              .replace(/^Rain on a Tin Roof$/i, "Tin Rain")
+              .replace(/^Retro 8-Bit Explosion$/i, "8-Bit Boom")}
+          />
+        ))}
 
         <Link
           href="/lab"
           className="ml-auto text-xs font-semibold text-[#0d0d0f] hover:text-[#ff5303] transition-colors whitespace-nowrap"
         >
-          All 15 →
+          Test Lab →
         </Link>
       </div>
     </section>

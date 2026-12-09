@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0",
   "mode": "preset-offline",
-  "timestampIso": "2026-12-09T11:38:09.416Z",
+  "timestampIso": "2026-12-09T14:21:18.042Z",
   "modelId": "hand-authored-presets",
   "provider": "local",
   "pairs": [
@@ -33,8 +33,8 @@
         "onsetsOut": 3,
         "onsetsIn": 3,
         "onsetMedianErrMs": 0,
-        "pitchR": 0.9,
-        "pitchFrames": 50,
+        "pitchR": 0.95,
+        "pitchFrames": 53,
         "pitchSkipped": false,
         "ok": true
       },

@@ -7,6 +7,11 @@
 //   npm run record:traces
 //   npm run record:traces -- --only=laser-cave,vocal-pew --critic --provider=google
 //   npm run record:traces -- --dry-run
+//   npm run record:traces -- --missing        # only cases without a completed trace (resume)
+//
+// A case whose repair loop was cut short by an API error (quota, busy) never replaces a completed
+// trace, and the run stops after --max-errors API errors in a row (default 3).
+import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,8 +39,10 @@ function loadEnvFile(filePath) {
 }
 
 function parseArgs(argv) {
-  const opts = { only: null, provider: "auto", critic: false, dryRun: false };
+  const opts = { only: null, provider: "auto", critic: false, dryRun: false, missing: false, maxErrors: 3 };
   for (const arg of argv) {
+    if (arg === "--missing") opts.missing = true;
+    else if (arg.startsWith("--max-errors=")) opts.maxErrors = Number(arg.slice("--max-errors=".length));
     if (arg.startsWith("--only=")) {
       opts.only = arg
         .slice("--only=".length)
@@ -79,9 +86,15 @@ try {
   );
 
   const health = getProviderHealth();
-  const cases = opts.only
-    ? LAB_CASES.filter((c) => opts.only.includes(c.id))
-    : LAB_CASES;
+  const outPath = resolve(root, "src/lib/presets/recorded-traces.json");
+  const existing = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : {};
+  const cases = (opts.only ? LAB_CASES.filter((c) => opts.only.includes(c.id)) : LAB_CASES).filter(
+    (c) => !opts.missing || !existing[c.id] || existing[c.id].interrupted,
+  );
+  let gitSha = "unknown";
+  try {
+    gitSha = execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+  } catch {}
 
   console.log(
     `Provider health: google=${health.providers.google} openai=${health.providers.openai} deepseek=${health.providers.deepseek} (default=${health.defaultModel})`,
@@ -104,9 +117,6 @@ try {
     process.exit(1);
   }
 
-  const outPath = resolve(root, "src/lib/presets/recorded-traces.json");
-  const existing = existsSync(outPath) ? JSON.parse(readFileSync(outPath, "utf8")) : {};
-
   // In-process fetch adapter routed directly to the real Next.js App Router POST handlers
   const inProcessFetch = async (input, init) => {
     const url = typeof input === "string" ? input : input.toString();
@@ -126,8 +136,14 @@ try {
   let multiIterRepairs = 0;
   let totalMs = 0;
   let completed = 0;
+  let consecutiveErrors = 0;
+  let interruptedCount = 0;
 
   for (const c of cases) {
+    if (opts.maxErrors > 0 && consecutiveErrors >= opts.maxErrors) {
+      console.log(`Stopping: ${consecutiveErrors} API errors in a row (quota or busy). Resume later with --missing.`);
+      break;
+    }
     // Reset local CLI-run rate limiter between cases so batch recording isn't throttled by per-IP burst limits
     synthServerLimiter.reset();
     criticServerLimiter.reset();
@@ -146,13 +162,27 @@ try {
     });
 
     if (!res.ok) {
-      console.log(`FAILED (${res.code}: ${res.error})`);
+      console.log(`API ERROR (${res.code}: ${res.error})`);
+      consecutiveErrors++;
       continue;
     }
 
     const repairCount = res.trace.filter((s) => s.kind === "repair").length;
     const iter1Pass = Boolean(res.trace[0]?.pass);
     const finalPass = res.verifyResult.report.pass;
+    const interrupted =
+      !finalPass && /Auto-repair \d+\/\d+ (stopped|network error)/.test(res.warning ?? "") ? res.warning : undefined;
+    if (interrupted) {
+      interruptedCount++;
+      consecutiveErrors++;
+      console.log(`INTERRUPTED after ${repairCount} repair(s): ${interrupted}`);
+      if (!existing[c.id] || existing[c.id].interrupted) {
+        existing[c.id] = { recordedAt: new Date().toISOString(), gitSha, interrupted, finalPass: false, iterations: res.trace };
+        writeFileSync(outPath, JSON.stringify(existing, null, 2) + "\n");
+      }
+      continue;
+    }
+    consecutiveErrors = 0;
     if (iter1Pass) iter1PassCount++;
     if (finalPass) finalPassCount++;
     if (repairCount > 0) multiIterRepairs++;
@@ -163,6 +193,7 @@ try {
       provider: res.provider,
       model: res.modelId,
       recordedAt: new Date().toISOString(),
+      gitSha,
       totalLatencyMs: res.totalLatencyMs,
       finalPass,
       iteration1Pass: iter1Pass,
@@ -189,7 +220,7 @@ try {
   }
 
   console.log("\n── Summary ──");
-  console.log(`Recorded:               ${completed}/${cases.length}`);
+  console.log(`Recorded:               ${completed}/${cases.length}${interruptedCount ? ` (${interruptedCount} interrupted by API errors; re-run with --missing)` : ""}`);
   if (completed > 0) {
     console.log(
       `Iteration-1 pass rate:  ${iter1PassCount}/${completed} (${Math.round((iter1PassCount / completed) * 100)}%)`,

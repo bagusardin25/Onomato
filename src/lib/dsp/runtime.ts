@@ -359,7 +359,11 @@ export function macroValue(t: MacroTarget, position: number): number {
   return t.min + (t.max - t.min) * x;
 }
 
-/** Return a copy of the patch with macro positions applied to node parameters. */
+/**
+ * Return a copy of the patch with macro positions applied to node parameters.
+ * A macro left at its default position changes nothing, so what plays (and what the gates
+ * verify) is exactly the authored design; moving a knob takes over all of its targets.
+ */
 export function applyMacros(patch: Patch, positions?: Record<string, number>): Patch {
   const nodes = patch.nodes.map((n) => ({ ...n })) as PatchNode[];
   const byId: Record<string, Record<string, unknown>> = {};
@@ -367,6 +371,7 @@ export function applyMacros(patch: Patch, positions?: Record<string, number>): P
   const macros = patch.macros.map((m) => {
     const value =
       positions && typeof positions[m.id] === "number" ? positions[m.id] : m.value;
+    if (Math.abs(value - m.value) < 1e-6) return { ...m, value };
     for (const t of m.targets) {
       const node = byId[t.nodeId];
       if (node && typeof node[t.param] === "number") node[t.param] = macroValue(t, value);

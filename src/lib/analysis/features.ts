@@ -13,6 +13,9 @@ export interface AcousticFeatures {
   activeDurationSec: number;
   activeStartSec: number;
   attackSec: number;
+  /** Rise time of the first significant event (>= half the global peak). Equals attackSec for single events;
+   *  shorter when a later hit is the loudest, e.g. bubbles, footsteps, rhythmic drops. */
+  firstEventAttackSec: number;
   centroidHz: number;
   bands: { low: number; mid: number; high: number };
   flatness: number;
@@ -106,6 +109,35 @@ export function detectOnsets(x: Float32Array, sr: number, opts: { minGapSec?: nu
   return onsets;
 }
 
+/**
+ * Rise time of the first event that reaches half the global peak, on a 1 ms peak envelope:
+ * walk back from where it crosses 50% to the valley or silence before it, walk forward to its own
+ * peak, and time the rise from that start to 90% of that peak.
+ */
+function firstEventAttack(raw: number[], maxPk: number, blkSec: number, fallback: number): number {
+  if (maxPk <= 0) return fallback;
+  // A ±4 ms running max removes carrier ripple (a 1 ms block can miss a low tone's crest),
+  // which would otherwise stop the backward walk early.
+  const env = raw.map((_, i) => {
+    let m = 0;
+    for (let j = Math.max(0, i - 4); j <= Math.min(raw.length - 1, i + 4); j++) m = Math.max(m, raw[j]);
+    return m;
+  });
+  const k = env.findIndex((v) => v >= 0.5 * maxPk);
+  if (k < 0) return fallback;
+  let start = k;
+  while (start > 0 && env[start - 1] > 0.02 * maxPk && env[start - 1] <= env[start] * 1.1) start--;
+  let peak = k;
+  const limit = Math.min(env.length - 1, k + Math.round(0.3 / blkSec));
+  for (let i = k + 1; i <= limit; i++) {
+    if (env[i] >= env[peak]) peak = i;
+    else if (env[i] < 0.5 * env[peak]) break;
+  }
+  let i90 = start;
+  while (i90 < peak && env[i90] < 0.9 * env[peak]) i90++;
+  return Math.min(fallback, (i90 - start) * blkSec);
+}
+
 export function computeFeatures(channels: Float32Array[], sr: number): AcousticFeatures {
   const x = toMono(channels);
   const n = x.length;
@@ -166,6 +198,7 @@ export function computeFeatures(channels: Float32Array[], sr: number): AcousticF
     }
   }
   const attackSec = i10 >= 0 && i90 >= 0 ? ((i90 - i10) * blk) / sr : 0;
+  const firstEventAttackSec = firstEventAttack(peaks, maxPk, (blk / sr), attackSec);
 
   // Spectral features over the active region
   const size = 2048;
@@ -222,6 +255,7 @@ export function computeFeatures(channels: Float32Array[], sr: number): AcousticF
     activeDurationSec: (aEnd - aStart) / sr,
     activeStartSec: aStart / sr,
     attackSec,
+    firstEventAttackSec,
     centroidHz: wSum > 0 ? cSum / wSum : 0,
     bands: { low: low / bandTotal, mid: mid / bandTotal, high: high / bandTotal },
     flatness: flatW > 0 ? flatAcc / flatW : 0,

@@ -1,0 +1,304 @@
+{
+  "kind": "closed-set-blind-identification",
+  "date": "2026-12-09T13:59:18.908Z",
+  "gitSha": "0e318a2+uncommitted",
+  "models": [
+    "gemini-2.5-flash"
+  ],
+  "labels": [
+    "coin pickup in a video game",
+    "cartoon or video game jump",
+    "video game character getting hurt",
+    "magic spell or fairy sparkle",
+    "sci-fi teleport or warp",
+    "game over jingle",
+    "bubbles popping",
+    "punch or fist impact",
+    "laser shot echoing in a cave",
+    "footstep on snow",
+    "wooden piece set down on stone",
+    "UI confirmation chime",
+    "rain on a metal roof",
+    "retro video game explosion",
+    "laser gun shots",
+    "elevator arriving",
+    "small pin dropping",
+    "door slam",
+    "dog bark",
+    "car horn",
+    "glass breaking",
+    "keyboard typing",
+    "water pouring",
+    "power-up in a video game",
+    "alarm siren",
+    "phone ringing",
+    "gunshot",
+    "whoosh",
+    "camera shutter",
+    "drum hit",
+    "bird chirp",
+    "thunder",
+    "applause"
+  ],
+  "chance": {
+    "top1": 0.030303030303030304,
+    "top3": 0.09090909090909091
+  },
+  "summary": {
+    "library": {
+      "n": 7,
+      "top1": 0,
+      "top3": 2
+    },
+    "lab": {
+      "n": 9,
+      "top1": 0,
+      "top3": 2
+    },
+    "all": {
+      "n": 16,
+      "top1": 0,
+      "top3": 4
+    }
+  },
+  "rows": [
+    {
+      "id": "sfx-coin",
+      "set": "library",
+      "label": "coin pickup in a video game",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "I hear a single short click or tap.",
+      "picks": [
+        "small pin dropping",
+        "wooden piece set down on stone",
+        "UI confirmation chime"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "sfx-jump",
+      "set": "library",
+      "label": "cartoon or video game jump",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "It sounds like a digital blip indicating a user interface confirmation.",
+      "picks": [
+        "UI confirmation chime",
+        "power-up in a video game",
+        "cartoon or video game jump"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "sfx-hit",
+      "set": "library",
+      "label": "video game character getting hurt",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "I hear the crisp sound of liquid being poured into a container.",
+      "picks": [
+        "water pouring",
+        "bubbles popping",
+        "rain on a metal roof"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "sfx-magic",
+      "set": "library",
+      "label": "magic spell or fairy sparkle",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound effect resembles a power-up jingle from a video game.",
+      "picks": [
+        "power-up in a video game",
+        "sci-fi teleport or warp",
+        "magic spell or fairy sparkle"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "sfx-teleport",
+      "set": "library",
+      "label": "sci-fi teleport or warp",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound effect is a classic low-pitched grunt associated with a video game character taking damage.",
+      "picks": [
+        "video game character getting hurt",
+        "punch or fist impact",
+        "cartoon or video game jump"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "sfx-gameover",
+      "set": "library",
+      "label": "game over jingle",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound is a classic retro video game explosion sound effect.",
+      "picks": [
+        "retro video game explosion",
+        "cartoon or video game jump",
+        "power-up in a video game"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "sfx-bubble",
+      "set": "library",
+      "label": "bubbles popping",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "It sounds like a magical spell or fairy sparkle effect.",
+      "picks": [
+        "magic spell or fairy sparkle",
+        "power-up in a video game",
+        "sci-fi teleport or warp"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "sfx-punch",
+      "set": "library",
+      "label": "punch or fist impact",
+      "gatesPass": true,
+      "error": "Failed after 2 attempts. Last error: AI_APICallError: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "id": "laser-cave",
+      "set": "lab",
+      "label": "laser shot echoing in a cave",
+      "gatesPass": true,
+      "error": "Failed after 2 attempts. Last error: AI_APICallError: This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later."
+    },
+    {
+      "id": "snow-footstep",
+      "set": "lab",
+      "label": "footstep on snow",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "It sounds like a heavy mechanical door closing or slamming shut.",
+      "picks": [
+        "door slam",
+        "elevator arriving",
+        "wooden piece set down on stone"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "wood-chess",
+      "set": "lab",
+      "label": "wooden piece set down on stone",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "I hear a single low-pitched and resonant percussion hit.",
+      "picks": [
+        "drum hit",
+        "punch or fist impact",
+        "wooden piece set down on stone"
+      ],
+      "rank": 2
+    },
+    {
+      "id": "ui-chime",
+      "set": "lab",
+      "label": "UI confirmation chime",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "It sounds like a magical spell or fairy sparkle effect often found in games or fantasy media.",
+      "picks": [
+        "magic spell or fairy sparkle",
+        "power-up in a video game",
+        "sci-fi teleport or warp"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "rain-tin",
+      "set": "lab",
+      "label": "rain on a metal roof",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "It sounds like a heavy stream of water pouring continuously.",
+      "picks": [
+        "water pouring",
+        "rain on a metal roof",
+        "bubbles popping"
+      ],
+      "rank": 1
+    },
+    {
+      "id": "retro-explosion",
+      "set": "lab",
+      "label": "retro video game explosion",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "The sound is a sharp and heavy impact, resembling a punch or physical blow.",
+      "picks": [
+        "punch or fist impact",
+        "door slam",
+        "wooden piece set down on stone"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "vocal-pew",
+      "set": "lab",
+      "label": "laser gun shots",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound effect is a classic upbeat chime that indicates scoring points or collecting an item in an older video game.",
+      "picks": [
+        "coin pickup in a video game",
+        "power-up in a video game",
+        "UI confirmation chime"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "anxious-elevator",
+      "set": "lab",
+      "label": "elevator arriving",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sounds like an upward, electronic chime or jingle commonly associated with gaining points or an item in a video game.",
+      "picks": [
+        "coin pickup in a video game",
+        "power-up in a video game",
+        "UI confirmation chime"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "pin-drop",
+      "set": "lab",
+      "label": "small pin dropping",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "This sound effect is a quick, crisp electronic chime often used to indicate success or action in a user interface.",
+      "picks": [
+        "UI confirmation chime",
+        "coin pickup in a video game",
+        "retro video game explosion"
+      ],
+      "rank": -1
+    },
+    {
+      "id": "vocal-beatbox-rain",
+      "set": "lab",
+      "label": "rain on a metal roof",
+      "gatesPass": true,
+      "modelId": "gemini-2.5-flash",
+      "heard": "I hear the crisp sound of a wooden piece being set down on a stone surface.",
+      "picks": [
+        "wooden piece set down on stone",
+        "small pin dropping",
+        "keyboard typing"
+      ],
+      "rank": -1
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import { generateText, Output } from "ai";
 import { buildRepairUserPrompt, REPAIR_SYSTEM_PROMPT } from "@/lib/llm/prompts";
 import {
   extractByokKey,
+  PATCH_MAX_OUTPUT_TOKENS,
   resolveProviderCandidates,
   runWithFailover,
   sanitizeErrorMessage,
@@ -12,7 +13,8 @@ import {
   synthByokLimiter,
   synthServerLimiter,
 } from "@/lib/llm/rate-limit";
-import { LlmPatchResponseSchema, RepairRequestSchema } from "@/lib/llm/schemas";
+import { finalizeLlmPatchResponse, LlmPatchResponseSchema, RepairRequestSchema } from "@/lib/llm/schemas";
+import { autoFixPatch, ensureVoiceFollow } from "@/lib/schema/autofix";
 import { normalizePatch } from "@/lib/schema/patch";
 import type { SketchSummary } from "@/lib/vocal/contours";
 
@@ -81,9 +83,9 @@ export async function POST(req: Request) {
   const patchWithoutRawSketch = { ...patch, sketch: null };
 
   try {
-    const { value, provider, modelId, latencyMs } = await runWithFailover(
+    const { value: rawValue, provider, modelId, latencyMs, attempts } = await runWithFailover(
       candidates,
-      async (candidate) => {
+      async (candidate, { signal, maxRetries }) => {
         const res = await generateText({
           model: candidate.model,
           system: REPAIR_SYSTEM_PROMPT,
@@ -95,12 +97,14 @@ export async function POST(req: Request) {
             normalizedSummary,
           ),
           output: Output.object({ schema: LlmPatchResponseSchema }),
-          maxOutputTokens: 2800,
-          abortSignal: AbortSignal.timeout(35_000),
+          maxOutputTokens: PATCH_MAX_OUTPUT_TOKENS,
+          maxRetries,
+          abortSignal: signal,
         });
         return res.output;
       },
     );
+    const value = finalizeLlmPatchResponse(rawValue);
 
     const norm = normalizePatch(value.patch);
     if (!norm.patch) {
@@ -113,9 +117,13 @@ export async function POST(req: Request) {
       );
     }
 
+    const fixed = autoFixPatch(norm.patch);
+    // With a vocal sketch, guarantee the voice drives timing (see ensureVoiceFollow).
+    const voice = normalizedSummary ? ensureVoiceFollow(fixed.patch, normalizedSummary) : null;
     return Response.json(
       {
-        patch: norm.patch,
+        patch: voice?.patch ?? fixed.patch,
+        autoFixes: [...fixed.fixes, ...(voice?.fixes ?? [])],
         acousticTarget: value.acousticTarget,
         designNotes: value.designNotes,
         isFundamentalLimit: value.isFundamentalLimit,
@@ -125,6 +133,7 @@ export async function POST(req: Request) {
         provider,
         modelId,
         latencyMs,
+        fallbacks: attempts.map((a) => `${a.modelId}: ${a.error}`),
       },
       { headers: rlHeaders },
     );

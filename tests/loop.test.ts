@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_GEMINI_CHAIN } from "@/lib/llm/providers";
 import { OfflineAudioContext } from "node-web-audio-api";
 import { runSynthesisLoop, type LoopProgressEvent } from "@/lib/pipeline/loop";
+import { applyMacros } from "@/lib/dsp/runtime";
 import { getCase, getSketchFixture } from "@/lib/presets/catalog";
 import {
   criticByokLimiter,
@@ -379,7 +381,11 @@ describe("Stage 3 Integration: closed-loop synthesis, auto-repair & blind critic
           isFundamentalLimit: false,
         },
       })
-      .mockRejectedValueOnce(new Error("The operation was aborted due to timeout"));
+;
+    // Every model in the Gemini failover chain times out
+    for (let i = 0; i < DEFAULT_GEMINI_CHAIN.length; i++) {
+      mockGenerateText.mockRejectedValueOnce(new Error("The operation was aborted due to timeout"));
+    }
 
     const resTimeout = await runSynthesisLoop({
       prompt: "Laser ricochet in a wet cave",
@@ -430,7 +436,10 @@ describe("Stage 3 Integration: closed-loop synthesis, auto-repair & blind critic
     expect(calledUrls).toEqual(["/api/generate", "/api/critic"]);
   });
 
-  it("catches silent macro-default mismatch before completing (parity with Studio & JS export)", async () => {
+  it("a wrong knob default can no longer silence the design (knobs start where the design is)", async () => {
+    // Live models often send a knob 'value' that contradicts the params they wrote. Before, that
+    // default was applied on play and here muted every source. Now the knob starts at the
+    // designed position and an untouched knob changes nothing.
     const silentMacroPatch = {
       ...VALID_LASER_CASE.patch,
       macros: [
@@ -447,23 +456,14 @@ describe("Stage 3 Integration: closed-loop synthesis, auto-repair & blind critic
       ],
     };
 
-    mockGenerateText
-      .mockResolvedValueOnce({
-        output: {
-          patch: silentMacroPatch,
-          acousticTarget: LASER_TARGET,
-          designNotes: "Macro default accidentally zeros all source levels.",
-          isFundamentalLimit: false,
-        },
-      })
-      .mockResolvedValueOnce({
-        output: {
-          patch: VALID_LASER_CASE.patch,
-          acousticTarget: LASER_TARGET,
-          designNotes: "Fixed macro default values.",
-          isFundamentalLimit: false,
-        },
-      });
+    mockGenerateText.mockResolvedValueOnce({
+      output: {
+        patch: silentMacroPatch,
+        acousticTarget: LASER_TARGET,
+        designNotes: "Macro default contradicts the source levels.",
+        isFundamentalLimit: false,
+      },
+    });
 
     const res = await runSynthesisLoop({
       prompt: "Laser ricochet in a wet cave",
@@ -472,10 +472,16 @@ describe("Stage 3 Integration: closed-loop synthesis, auto-repair & blind critic
 
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(res.trace).toHaveLength(2);
-    expect(res.trace[0].pass).toBe(false);
-    expect(res.trace[0].failedGates).toContain("B");
-    expect(res.trace[1].pass).toBe(true);
+    expect(res.trace).toHaveLength(1);
+    expect(res.trace[0].pass).toBe(true);
+    const fm1 = res.patch.nodes.find((n) => n.id === "fm1") as { level: number };
+    const knob = res.patch.macros.find((m) => m.id === "mute_bug")!;
+    expect(knob.value).toBeCloseTo(fm1.level / 0.5, 2);
+    // Moving the knob still takes over every target (Studio and JS export share applyMacros).
+    const moved = applyMacros(res.patch, { mute_bug: 0 });
+    for (const id of ["fm1", "osc1", "fm2"]) {
+      expect((moved.nodes.find((n) => n.id === id) as { level: number }).level).toBe(0);
+    }
   });
 
   it("handles missing API key, offline/API-disabled errors, and AbortController cleanly", async () => {

@@ -295,6 +295,28 @@ function round(n: number): number {
 }
 
 /** Parse any JSON-ish patch (LLM output, URL hash, preset) into a safe, fully-specified Patch. */
+/**
+ * Where a knob sits for the authored design: the inverse of its first target's mapping at that
+ * node's current value. Without this a knob's default (often a guessed 0.5) would overwrite the
+ * designed parameter the moment the patch is played. Null when the value lies outside the range.
+ */
+function designedPosition(
+  m: { targets: { nodeId: string; param: string; min: number; max: number; curve?: "linear" | "exp" }[] },
+  nodes: { id: string }[],
+): number | null {
+  const t = m.targets[0];
+  if (!t || t.min === t.max) return null;
+  const node = nodes.find((n) => n.id === t.nodeId) as Record<string, unknown> | undefined;
+  const v = node?.[t.param];
+  if (typeof v !== "number" || !Number.isFinite(v)) return null;
+  const x =
+    (t.curve ?? "linear") === "exp" && t.min > 0 && t.max > 0 && v > 0
+      ? Math.log(v / t.min) / Math.log(t.max / t.min)
+      : (v - t.min) / (t.max - t.min);
+  if (!Number.isFinite(x) || x < -1e-6 || x > 1 + 1e-6) return null;
+  return Math.round(Math.min(1, Math.max(0, x)) * 1000) / 1000;
+}
+
 export function normalizePatch(input: unknown): NormalizeResult {
   const parsed = PatchInputSchema.safeParse(input);
   if (!parsed.success) {
@@ -312,7 +334,7 @@ export function normalizePatch(input: unknown): NormalizeResult {
   const macros: Macro[] = (p.macros ?? []).slice(0, 8).map((m) => ({
     id: m.id,
     label: m.label,
-    value: clamp(m.value ?? 0.5, [0, 1]),
+    value: designedPosition(m, nodes) ?? clamp(m.value ?? 0.5, [0, 1]),
     targets: m.targets.slice(0, 4).map((t) => ({
       nodeId: t.nodeId,
       param: t.param,

@@ -185,7 +185,7 @@ export function StudioWorkspace() {
         setServerHealth({
           anyConfigured: Boolean(data.anyConfigured),
           audioCriticAvailable: Boolean(data.audioCriticAvailable),
-          defaultModel: String(data.defaultModel ?? "gemini-3.5-flash"),
+          defaultModel: String(data.defaultModel ?? "gemini-3.5-flash-lite"),
           providers: {
             google: Boolean(data.providers?.google),
             openai: Boolean(data.providers?.openai),

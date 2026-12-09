@@ -37,6 +37,12 @@ export interface EvalPromptOutcome {
   prompt: string;
   ok: boolean;
   error?: string;
+  /**
+   * Set when an API call failed mid-loop (quota, busy, network) after the first design: the loop kept
+   * its best patch, but never got to finish repairing. Counted as an infrastructure error, not a model
+   * failure, and re-run on resume.
+   */
+  interrupted?: string;
   provider?: string;
   modelId?: string;
   latencyMs: number;
@@ -63,8 +69,11 @@ export interface EvalCategoryStats {
 
 export interface EvalSummaryStats {
   total: number;
+  /** Prompts that ran to completion. Pass rates below are over this number. */
   completed: number;
+  /** Prompts lost to API errors (quota, busy, network), including interrupted repair loops. */
   apiErrors: number;
+  interrupted: number;
   iteration1PassCount: number;
   iteration1PassRate: number;
   finalPassCount: number;
@@ -76,6 +85,8 @@ export interface EvalSummaryStats {
   criticBlindMatchCount: number;
   criticBlindMatchRate: number | null;
   byCategory: Record<EvalCategory, EvalCategoryStats>;
+  /** LLM calls per model (design, repair, critic refinement), so a run that failed over is visible. */
+  modelsUsed: Record<string, number>;
 }
 
 export interface EvalRunResult {
@@ -129,6 +140,8 @@ export function computeEvalSummary(outcomes: EvalPromptOutcome[]): EvalSummarySt
 
   let completed = 0;
   let apiErrors = 0;
+  let interrupted = 0;
+  const modelsUsed: Record<string, number> = {};
   let iteration1PassCount = 0;
   let finalPassCount = 0;
   let totalRepairs = 0;
@@ -137,11 +150,15 @@ export function computeEvalSummary(outcomes: EvalPromptOutcome[]): EvalSummarySt
   let criticBlindMatchCount = 0;
 
   for (const o of outcomes) {
-    byCategory[o.category].total += 1;
-    if (!o.ok) {
+    for (const step of o.trace) {
+      if (step.modelId && step.latencyMs !== undefined) modelsUsed[step.modelId] = (modelsUsed[step.modelId] ?? 0) + 1;
+    }
+    if (!o.ok || o.interrupted) {
       apiErrors += 1;
+      if (o.interrupted) interrupted += 1;
       continue;
     }
+    byCategory[o.category].total += 1;
     completed += 1;
     totalRepairs += o.repairCount;
     totalLatency += o.latencyMs;
@@ -167,13 +184,15 @@ export function computeEvalSummary(outcomes: EvalPromptOutcome[]): EvalSummarySt
     }
   }
 
-  const denom = Math.max(1, outcomes.length);
-  const completedDenom = Math.max(1, completed);
+  // Rates are over prompts that ran to completion; API errors are reported, not counted as failures.
+  const denom = Math.max(1, completed);
+  const completedDenom = denom;
 
   return {
     total: outcomes.length,
     completed,
     apiErrors,
+    interrupted,
     iteration1PassCount,
     iteration1PassRate: Number(((iteration1PassCount / denom) * 100).toFixed(1)),
     finalPassCount,
@@ -188,7 +207,19 @@ export function computeEvalSummary(outcomes: EvalPromptOutcome[]): EvalSummarySt
         ? Number(((criticBlindMatchCount / criticEvaluatedCount) * 100).toFixed(1))
         : null,
     byCategory,
+    modelsUsed,
   };
+}
+
+/** True when an outcome can be reused on resume (it ran to completion). */
+export function isCompleteOutcome(o: EvalPromptOutcome): boolean {
+  return o.ok && !o.interrupted;
+}
+
+/** Loop warnings that mean an API call failed mid-repair (as opposed to a deliberate early stop). */
+export function interruptionFromWarning(warning: string | undefined, finalPass: boolean): string | undefined {
+  if (!warning || finalPass) return undefined;
+  return /Auto-repair \d+\/\d+ (stopped|network error)/.test(warning) ? warning : undefined;
 }
 
 export interface RunFrozenEvalOptions {
@@ -203,6 +234,10 @@ export interface RunFrozenEvalOptions {
   fetchFn?: typeof fetch;
   onPromptStart?: (entry: EvalPromptEntry, index: number, total: number) => void;
   onPromptDone?: (outcome: EvalPromptOutcome, index: number, total: number) => void;
+  /** Outcomes from an earlier run of the same dataset: completed ones are kept, the rest re-run. */
+  prior?: EvalPromptOutcome[];
+  /** Stop after this many API errors in a row (e.g. every model out of quota). Default: never. */
+  maxConsecutiveErrors?: number;
 }
 
 /**
@@ -219,10 +254,24 @@ export async function runFrozenEval(opts: RunFrozenEvalOptions): Promise<EvalRun
   const outcomes: EvalPromptOutcome[] = [];
   let observedModel = "unknown";
   let observedProvider: string = opts.provider ?? "auto";
+  const reusable = new Map(
+    (opts.prior ?? []).filter(isCompleteOutcome).map((o) => [`${o.id}\u0000${o.prompt}`, o] as const),
+  );
+  let consecutiveErrors = 0;
+  let stoppedEarly = false;
 
   for (let i = 0; i < entries.length; i++) {
     if (opts.signal?.aborted) break;
     const entry = entries[i];
+    const kept = reusable.get(`${entry.id}\u0000${entry.prompt}`);
+    if (kept) {
+      outcomes.push(kept);
+      continue;
+    }
+    if (opts.maxConsecutiveErrors && consecutiveErrors >= opts.maxConsecutiveErrors) {
+      stoppedEarly = true;
+      break;
+    }
     opts.onPromptStart?.(entry, i, entries.length);
 
     let iter1Gates: EvalGateSummary[] = [];
@@ -274,6 +323,7 @@ export async function runFrozenEval(opts: RunFrozenEvalOptions): Promise<EvalRun
         critic: null,
       };
       outcomes.push(outcome);
+      consecutiveErrors += 1;
       opts.onPromptDone?.(outcome, i, entries.length);
       if (res.code === "NO_API_KEY" || res.code === "ABORTED") break;
       continue;
@@ -290,16 +340,19 @@ export async function runFrozenEval(opts: RunFrozenEvalOptions): Promise<EvalRun
       diagnostics: g.diagnostics,
     }));
 
+    const finalPass = res.verifyResult.report.pass;
+    const interrupted = interruptionFromWarning(res.warning, finalPass);
     outcome = {
       id: entry.id,
       category: entry.category,
       prompt: entry.prompt,
       ok: true,
+      ...(interrupted ? { interrupted } : {}),
       provider: res.provider,
       modelId: res.modelId,
       latencyMs: res.totalLatencyMs,
       iteration1Pass: Boolean(res.trace[0]?.pass),
-      finalPass: res.verifyResult.report.pass,
+      finalPass,
       repairCount: res.trace.filter((s) => s.kind === "repair").length,
       targetSource: res.verifyResult.report.targetSource,
       ruleId: res.verifyResult.report.ruleId,
@@ -314,12 +367,14 @@ export async function runFrozenEval(opts: RunFrozenEvalOptions): Promise<EvalRun
     };
 
     outcomes.push(outcome);
+    consecutiveErrors = interrupted ? consecutiveErrors + 1 : 0;
     opts.onPromptDone?.(outcome, i, entries.length);
   }
 
+  const allComplete = !stoppedEarly && outcomes.length === entries.length && outcomes.every(isCompleteOutcome);
   return {
     schemaVersion: "1.0",
-    status: outcomes.length === entries.length ? "completed" : "partial",
+    status: allComplete ? "completed" : "partial",
     gitSha: opts.gitSha ?? "browser",
     promptsVersion: opts.dataset.version,
     promptsSha256,
