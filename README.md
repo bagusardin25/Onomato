@@ -1,0 +1,303 @@
+# Onomato
+
+> **Make the sound with your mouth. Say what it is. Get a verified synthesizer you own.**
+
+Onomato (from *onomatopoeia*) turns a **vocal imitation** (*"pew-pew"*, *"pshhh"*, *"tk-tk-tk"*) plus a short text description into a live, editable **Web Audio API synthesizer graph**. Your voice sets the timing and pitch shape; your words set the timbre. Text-only prompts work too.
+
+Every patch is checked by deterministic acoustic gates, including an objective **contour match against your own imitation**, and can optionally be reviewed by a **blind** multimodal audio critic. The output is not an audio file: it is a small instrument you can tweak, replay with variations, and export as a standalone JavaScript module.
+
+Built for [AI OpenBuild 2026](https://ai-openbuild.devpost.com/) (Dec 9–11, 2026).
+
+| | |
+|---|---|
+| **Live demo** | _TODO: add production URL after deploy_ |
+| **Demo video** | _TODO: add video link_ |
+| **Build log** | [`BUILD_LOG.md`](BUILD_LOG.md) |
+
+---
+
+## In one minute
+
+- **The problem.** Words describe timbre well (*metallic, wet, wooden*) but timing badly (*when does it hit, how does the pitch bend, how fast does it fade*). Voices are the opposite. Sound designers already imitate sounds with their mouths; tools rarely listen.
+- **What Onomato does.** You record (or upload) a short imitation and type a description. An LLM designs a multi-node DSP graph from 13 primitives and decides which contour of your voice (envelope, pitch, brightness, onsets) drives which node. The browser renders it, measures it, and sends numeric failure diagnostics back for automatic repair (up to 3 iterations).
+- **What you get.** A playable instrument with 4–6 physical knobs (*Hardness*, *Room Decay*, *Voice Follow*…), "Play 5 Variations" for non-repetitive game audio, and one-click export to `.wav`, a standalone `.js` module, or a share URL.
+- **Who it is for.** Indie game developers, web builders and UI designers who need sound effects they can edit and ship as code, without learning DSP vocabulary.
+- **Zero-key mode.** Presets, knobs, the node graph, the 15-case Test & Failure Lab, the blind listening test and all exports work with no API key and no login.
+- **Privacy.** Raw microphone audio never leaves the browser. Only a compact numeric contour summary is sent to the model.
+
+---
+
+## Screenshots
+
+_TODO: add captioned screenshots of the Studio (`/`), the Test & Failure Lab (`/lab`) and the listening test (`/listen`)._
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    U["Text prompt"] --> PLAN["POST /api/generate (structured LLM output)"]
+    U --> RULES["Intent rules → acoustic target (browser, deterministic)"]
+    V["Vocal imitation (stays in browser)"] --> CX["Contour extraction: envelope, pitch, centroid, onsets"]
+    CX -- "numeric summary only" --> PLAN
+    PLAN --> SCHEMA["PatchGraphV1 + contour bindings"]
+    SCHEMA --> GATEA["Gate A: schema, DAG and safety bounds"]
+    GATEA --> RENDER["OfflineAudioContext render (44.1 kHz)"]
+    RENDER --> GATES["Gate B: headroom · Gate C: intent · Gate D: contour match"]
+    RULES --> GATES
+    CX --> GATES
+    GATES -- "FAIL + numeric diagnostic (max 3)" --> REPAIR["POST /api/repair"]
+    REPAIR --> SCHEMA
+    GATES -- "PASS" --> CRITIC{"Optional 2-stage blind audio critic"}
+    CRITIC -- "score < 7 (1 refinement)" --> REPAIR
+    CRITIC -- "verified / skipped" --> STUDIO["Studio: play, knobs, variations, export"]
+```
+
+**Why verification runs in the browser.** `OfflineAudioContext` is a browser API, so rendering, contour extraction and every measurement happen client-side. The serverless routes only make short, single structured LLM calls. The buffer the gates measure is the exact buffer you hear and export, and your voice never has to be uploaded.
+
+### Three input modes
+
+1. **Voice + text** (main mode): the imitation drives envelope, pitch shape, brightness and onsets; the text drives timbre and acoustics.
+2. **Text only**: full synthesis without a microphone. Gate D is skipped with an explicit reason.
+3. **Voice only**: an empty text box never blocks you. One-click timbre chips (*Laser ricochet*, *Metallic chime*, *Crisp percussive hit*, *Windy sci-fi whoosh*) are offered, or the planner matches a clean instrument to the sketch.
+
+### DSP engine (`PatchGraphV1`)
+
+All DSP lives in one self-contained file, [`src/lib/dsp/runtime.ts`](src/lib/dsp/runtime.ts), compiled strictly from JSON (no `eval()`, no audio asset files).
+
+| Sources (6) | Processing and modulation (7) |
+|---|---|
+| `oscillator` (pitch envelope, detune) | `biquad_filter` (7 types, frequency sweep) |
+| `noise` (seeded white / pink / brown / crackle) | `gain_envelope` (time-offset ADSR) |
+| `fm_operator` (carrier + modulator) | `waveshaper` (soft / hard clip, fold, bitcrush) |
+| `modal_resonator` (wood, metal, glass modes) | `delay` (comb / echo, feedback capped at 0.88) |
+| `sub_impact` (pitch-drop transient body) | `reverb` (procedural impulse response) |
+| `granular_burst` (seeded micro-events, can follow onsets) | `lfo` (frequency / gain / detune) |
+| | `panner` |
+
+Contour bindings map your voice onto the graph deterministically: `envelope` → a gain curve, `pitch` → a detune curve in cents (shape, not register, so a 150 Hz voice can drive a 2.6 kHz laser), `centroid` → filter brightness, `onsets` → retriggers and grain placement. The **Voice Follow** knob scales all of them from 0 to 1.
+
+### Verification gates
+
+| Gate | When | What it checks |
+|---|---|---|
+| **A: Structure and safety** | Before render | Zod schema, valid node IDs, every source reaches `master`, no zero-delay cycles, clamped bounds (0.05–6 s, 20–20,000 Hz, Q ≤ 25, ≤ 24 nodes), bindings target compatible nodes |
+| **B: Audibility and headroom** | On the raw (pre-limiter) render | Not silent (peak ≥ −38 dBFS, −46 for intentionally quiet sounds), no hard clipping, no DC offset, no click at the end |
+| **C: Intent** | On the full render | Duration, attack class, spectral class and character class against a target from **deterministic keyword rules**. If no rule matches, the planner's own target is used and labelled `targetSource: "llm"` in the UI |
+| **D: Contour match** | Only with a vocal sketch | Lag-aligned envelope correlation (r ≥ 0.75 within ±50 ms), onset count (±1) and median timing error (≤ 30 ms), relative pitch-shape correlation (r ≥ 0.70 over ≥ 8 voiced frames), input clarity (≥ 14 dB). Uses a dry render (reverb and delay muted) when spatial effects are present |
+
+Gates C and D do not grade the model against its own claims: Gate C targets come from rules written independently of the LLM, and Gate D compares the output with the user's recording.
+
+**Optional blind audio critic** (Gemini, needs a key): the render is sent as a 16 kHz mono WAV. In the first pass the model hears only the audio and describes it without seeing the prompt. In the second pass it compares that blind description with the prompt and returns a score, a gap diagnosis and concrete DSP fixes. A score below 7 triggers one refinement, and the Studio lets you A/B the before and after.
+
+---
+
+## Features
+
+- **Studio (`/`)**: vocal sketch recorder (click to start/stop, or upload a file) with level meter and contour preview, prompt bar with provider and BYOK settings, accessible macro knobs, oscilloscope + FFT spectrum + imitation-vs-output contour overlay, SVG signal-flow graph with a text-list view, live gate verdicts and repair timeline.
+- **Play 5 Variations**: re-seeds noise and grains and applies small bounded jitter to pitch, filter cutoff and timing.
+- **Export**: 44.1 kHz `.wav`, a standalone ES module with `playSound(ctx, macros)` that embeds **the same runtime the gates verified** (with a byte breakdown and an optional compact mode), patch JSON, and a compressed `#patch=...` share URL.
+- **Test & Failure Lab (`/lab`)**: 15 playable cases with provenance labels and gate tables, "Verify all 15 live in browser", eval and baseline dashboards, and a recorder for real LLM traces.
+- **Blind listening test (`/listen`)**: self-contained, rendered in the participant's browser, with no login or database. Ten 4-choice identification items plus three vocal-rhythm pairs, ending in a copyable anonymous JSON tally.
+
+### Keyboard and accessibility
+
+| Key | Action |
+|---|---|
+| `Space` | Play / stop (ignored while typing in a field) |
+| `↑ ↓ ← →` | Fine knob adjustment (±2%) |
+| `PgUp` / `PgDn` | Coarse knob adjustment (±10%) |
+| `Home` / `End` | Knob to 0% / 100% |
+| `Esc` | Stop / close |
+| `?` | Show shortcuts |
+
+Knobs are `role="slider"` with full ARIA values. Every gate verdict is shown as numbers and words (never colour alone), the node graph has a text equivalent, visualizers respect `prefers-reduced-motion`, there are skip links on every page, and playback goes through a master limiter at a conservative starting volume.
+
+---
+
+## Testing and evaluation
+
+Following the organizers' guidance, Onomato is tested on **typical cases, confusing inputs and known failures**. All numbers below are measured; see [`BUILD_LOG.md`](BUILD_LOG.md) for the full log.
+
+### Test & Failure Lab: 15 cases
+
+| Category | Cases |
+|---|---|
+| **Typical (7)** | Laser ricochet in a wet cave · Footstep on fresh snow · Wooden chess piece on marble · Sci-fi UI confirmation chime · Rain on a tin roof · Retro 8-bit explosion · Vocal sketch *"pew… pew-pew"* + laser |
+| **Confusing (4)** | *"The sound of the color purple"* · *"Anxious elevator arriving slightly too late"* · *"Complete silence, then a tiny pin drop"* · Beatbox rhythm + *"rain on a tin roof"* (voice and text disagree) |
+| **Known failures (4)** | Intelligible speech (*"Hello world"*) · Solo Stradivarius violin · Coffee shop with 20 distinct conversations · Whispered imitation in a noisy room |
+
+All 15 shipped patches are **hand-authored** so the engine is proven independently of the model; real LLM runs on the same prompts are shown next to them, labelled **LLM-generated**. Live browser verification of all 15: **10 PASS · 3 LIMIT · 2 GATE FAIL**, each matching the case's documented expected outcome.
+
+### Text-only vs text + vocal sketch (offline baseline)
+
+Measured with `npm run eval:baseline -- --offline-presets` ([`eval/results/baseline-presets-2026-12-09.json`](eval/results/baseline-presets-2026-12-09.json)):
+
+| Pair | Condition | Gate D | Envelope r | Onsets (out/in · median error) |
+|---|---|---|---|---|
+| Laser ricochet | Text only | FAIL | 0.05 | 1/3 · 320 ms |
+| Laser ricochet | Text + vocal sketch | **PASS** | **0.98** | **3/3 · 0 ms** (pitch r = 0.90) |
+| Rain on a tin roof | Text only | FAIL | 0.12 | 0/4 |
+| Rain on a tin roof | Text + vocal sketch | **PASS** | **0.89** | **4/4 · 0 ms** |
+
+### Frozen 30-prompt eval set
+
+[`eval/prompts.json`](eval/prompts.json) holds 30 held-out prompts (6 each of foley, UI, sci-fi, ambient and abstract) with no overlap with the Lab presets, SHA-256 `8bb4baf6…3756c8`. It is committed before the first live run so the list cannot be chosen after seeing results. Every result file records the git SHA, prompts hash, model ID, per-prompt latency, iteration-1 vs final gate results and repair counts.
+
+_Live results: TODO, pending the first run with an API key._
+
+### Blind human listening test
+
+`/listen` runs 10 forced-choice identification items (chance = 25%) and 3 vocal-rhythm pairs. `npm run eval:listening` merges the anonymous tallies into [`eval/listening-test.json`](eval/listening-test.json) and computes exact binomial p-values against chance.
+
+_Results: TODO, pending responses from 3–5 non-team listeners._
+
+### Automated tests
+
+`npm test` runs **11 Vitest files, 65 tests, all passing**: FFT and feature math, all four gates, intent rules, YIN and contour extraction, WAV encoding, the executable JS export, URL compaction, API routes (missing key, rate limit, oversized WAV, invalid JSON), the closed-loop pipeline with mocked models, the eval suite, and **headless renders of all 15 Lab patches** through `node-web-audio-api`. `typecheck`, `lint` and `build` are clean.
+
+### Measured footprint
+
+- Standalone JS export (vocal sketch laser, readable default): **34.0 KB** total = 3.6 KB patch JSON + 29.0 KB embedded runtime + 1.4 KB wrapper. Tiny fixed-synth generators such as ZzFX are far smaller; Onomato trades size for a readable runtime that matches the verified render exactly.
+- Share URL with a quantized vocal sketch: **2,364 characters**.
+
+---
+
+## Limitations
+
+- **Speech, expressive instruments and crowds are out of reach.** Procedural Web Audio has no phoneme model, no bowed-string physics and no semantic chatter. The Lab includes these as expected failures, and the planner and critic flag them with a limitation banner instead of pretending.
+- **Noisy or whispered imitations are unreliable.** Pitch confidence collapses and onset detection fires on room noise. Gate D reports low input clarity, and the loop stops repairing early instead of chasing noise.
+- **The bundled vocal examples are synthetic stand-ins** (generated test signals) until real recordings replace them; the UI labels them as such. Gate D thresholds are starting values to be recalibrated on real voices.
+- **Fidelity is lower than text-to-audio models.** Onomato chooses editability, transparency and code export over raw realism.
+- **Rate limiting is best-effort.** It is an in-memory sliding window per serverless instance (25 requests per 10 minutes per IP on the server key, 60 with your own key), on top of provider quotas. If quotas run out, the app falls back to zero-key mode.
+- **One job only**: single sound effects up to 6 seconds. No song composer, no node-wiring editor, no accounts.
+
+---
+
+## Getting started
+
+Requires **Node.js 22+**.
+
+```powershell
+npm install
+```
+
+```powershell
+npm run dev
+```
+
+Open http://localhost:3000. Without an API key, everything except live generation, repair and the critic works.
+
+To enable generation, create `.env.local` in the project root (it is gitignored):
+
+```bash
+# At least one provider. Gemini is the default and the only one that powers the audio critic.
+GOOGLE_GENERATIVE_AI_API_KEY=...   # or GEMINI_API_KEY
+OPENAI_API_KEY=...                 # optional fallback
+DEEPSEEK_API_KEY=...               # optional fallback
+
+# Optional model overrides (defaults shown)
+GEMINI_MODEL=gemini-3.5-flash
+OPENAI_MODEL=gpt-4.1-mini
+DEEPSEEK_MODEL=deepseek-flash
+```
+
+Providers are tried in order Gemini → OpenAI → DeepSeek. Users can also paste their own key in the Studio (BYOK); it is sent per request in the `x-byok-key` header and is never stored or logged.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` / `build` / `start` | Next.js dev server, production build, production server (dev and build first regenerate the runtime bundle) |
+| `npm test` | Run the Vitest suite |
+| `npm run typecheck` | `next typegen` + `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm run build:runtime` | Strip types from `runtime.ts` into `public/onomato-runtime.mjs`, the file every JS export embeds |
+| `npm run record:traces` | Run the 15 Lab prompts through the real API routes and gates, save to `src/lib/presets/recorded-traces.json` (needs a key) |
+| `npm run import:sketches` | Import real vocal recordings for cases 7/11/15 and recalibrate Gate D (`-- --calibrate-only` to measure current fixtures) |
+| `npm run eval:run` | Run the frozen 30-prompt eval, write to `eval/results/` (needs a key) |
+| `npm run eval:baseline` | Text-only vs vocal-sketch baseline (`-- --offline-presets` for the zero-key version) |
+| `npm run eval:listening` | Merge `/listen` tallies into `eval/listening-test.json` |
+
+### API routes
+
+| Route | Purpose |
+|---|---|
+| `POST /api/generate` | Prompt (+ contour summary) → `PatchGraphV1` with bindings |
+| `POST /api/repair` | Failed patch + gate diagnostics → repaired patch (iteration ≤ 3) |
+| `POST /api/critic` | Two-stage blind audio critic (WAV ≤ 256 KB, Gemini only) |
+| `GET /api/health` | Which providers are configured, whether the critic is available |
+
+All AI routes cap `maxDuration` at 60 s, bound output tokens, time out upstream calls, and strip keys from any error message.
+
+---
+
+## Project structure
+
+```text
+src/
+├── app/
+│   ├── page.tsx              # Studio
+│   ├── lab/page.tsx          # Test & Failure Lab + eval dashboards
+│   ├── listen/page.tsx       # Blind listening test
+│   └── api/                  # generate, repair, critic, health
+├── components/               # StudioWorkspace, VocalSketchRecorder, MacroRack, AudioVisualizer,
+│                             # NodeGraphView, VerificationPanel, ExportModal, FailureLabView, ...
+└── lib/
+    ├── dsp/                  # runtime.ts (all DSP), player, WAV encoder, JS codegen
+    ├── analysis/             # FFT, acoustic features, intent rules, Gates A–D
+    ├── vocal/                # mic capture, YIN pitch tracker, contour extraction
+    ├── pipeline/             # verify.ts, loop.ts (generate → verify → repair → critic)
+    ├── llm/                  # providers + failover, prompts, schemas, rate limiter
+    ├── presets/              # 15 Lab cases, vocal sketch fixtures, recorded traces
+    ├── eval/                 # eval, baseline and listening-test runners
+    ├── schema/patch.ts       # PatchGraphV1, defaults, bounds, normalizePatch()
+    └── share/url-codec.ts    # compressed share URLs
+eval/                         # frozen prompts, listening-test data, committed results
+scripts/                      # runtime build, trace recorder, eval and import tools
+tests/                        # Vitest suite
+```
+
+---
+
+## Tech stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16.5 (App Router, Turbopack), React 19.3, TypeScript 6.0 |
+| Styling | Tailwind CSS 4.3 |
+| AI | Vercel AI SDK 7 with Google Gemini (default `gemini-3.5-flash`), OpenAI and DeepSeek providers; structured output validated with Zod 4 |
+| Audio | Native Web Audio API (`OfflineAudioContext`, `AnalyserNode`, `ConvolverNode`, `WaveShaperNode`, `MediaRecorder`), HTML canvas, SVG |
+| Sharing | lz-string (compressed URL hash); no database, no accounts |
+| Tests | Vitest 5, `node-web-audio-api` for headless rendering |
+| Hosting | Vercel |
+
+---
+
+## Prior art
+
+- **sfxr / jsfxr / Bfxr and ZzFX**: parameter-based procedural sound effect generators, strong prior art for small code-based sound effects. They are tuned by hand and focus on retro sounds; Onomato starts from language and voice, adds physical primitives (modal resonators, granular bursts, procedural reverb) and verifies every patch automatically.
+- **Text-to-audio models** (for example ElevenLabs Sound Effects, Stable Audio Open): high-fidelity fixed audio files, but not editable, inspectable or exportable as code. Onomato makes the opposite trade-off.
+- **Vocal imitation research**: *VocalSketch* (Cartwright & Pardo, CHI 2015) showed that people communicate sounds well by imitating them. Onomato applies the idea to driving a synthesizer rather than retrieving recordings.
+
+## Credits
+
+- Next.js, React, Tailwind CSS, Zod, Vercel AI SDK, lz-string, Vitest, `node-web-audio-api` (tests only)
+- YIN pitch estimation: A. de Cheveigné and H. Kawahara, *"YIN, a fundamental frequency estimator for speech and music"*, JASA, 2002
+- Pink noise filter by Paul Kellet; Mulberry32 PRNG
+- Model providers: Google Gemini (default and audio critic), OpenAI and DeepSeek (optional fallbacks)
+
+## Built during the event and AI assistance
+
+- **Everything in this repository was built during AI OpenBuild, Dec 9–11, 2026.** The only pre-existing parts are the `create-next-app` scaffold and the open-source packages listed above. No external datasets are used; the eval prompts and Lab cases were written for this project.
+- **AI coding assistance:** code, tests and documentation were written with an AI coding assistant (Claude Code). _TODO: list any other AI tools used._
+- **AI in the product:** an LLM designs and repairs the DSP graphs and, optionally, critiques the rendered audio. All rendering, measurement and gating is deterministic code.
+
+## Team
+
+_TODO: list team members (1–5 students) and each member's role._
+
+## License
+
+_TODO: choose a license._
