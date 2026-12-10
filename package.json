@@ -2,6 +2,7 @@
   "name": "onomato",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Make the sound with your mouth. Say what it is. Onomato compiles vocal imitations and text into editable, verified Web Audio synthesizer graphs.",
   "engines": {
     "node": ">=22"

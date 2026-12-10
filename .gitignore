@@ -51,4 +51,7 @@ next-env.d.ts
 # local editor / agent configs
 .claude/
 
+# local video production workspace & raw footage cache
+demo-video/
+
 

@@ -1,165 +1,216 @@
 1
-00:00:00,000 --> 00:00:04,000
-Words are bad at describing timing.
-Voices are bad at describing timbre.
+00:00:05,000 --> 00:00:06,640
+One of these is a voice.
 
 2
-00:00:04,000 --> 00:00:08,000
-[Imitating: "pew... pew-pew"]
+00:00:06,660 --> 00:00:08,190
+The other is a synthesizer,
 
 3
-00:00:08,000 --> 00:00:12,000
-So in Onomato, you make the sound
-with your mouth, and add a few words.
+00:00:08,210 --> 00:00:10,050
+designed from it by AI.
 
 4
-00:00:12,000 --> 00:00:13,000
-[AI + repair: NN s, cut]
+00:00:10,850 --> 00:00:12,423
+This is Onomato.
 
 5
-00:00:13,000 --> 00:00:16,500
-And you get a laser
-that follows your rhythm.
+00:00:13,950 --> 00:00:16,260
+Sound effects are hard to ask for.
 
 6
-00:00:16,500 --> 00:00:20,000
-Not a file:
-a synthesizer you own.
+00:00:16,280 --> 00:00:17,610
+Words are good at timbre:
 
 7
-00:00:20,000 --> 00:00:23,500
-Every result is a live Web Audio graph.
+00:00:17,630 --> 00:00:19,510
+metallic, wet, wooden.
 
 8
-00:00:23,500 --> 00:00:27,000
-The AI designs the nodes and the knobs.
+00:00:19,530 --> 00:00:20,890
+But they're bad at timing:
 
 9
-00:00:27,000 --> 00:00:31,000
-Voice Follow sets how tightly
-it tracks my voice.
+00:00:20,910 --> 00:00:23,540
+when it hits, how it bends, how it fades.
 
 10
-00:00:31,000 --> 00:00:34,500
-At zero, the rhythm's gone.
+00:00:23,560 --> 00:00:25,741
+Your voice gets that right in a second.
 
 11
-00:00:34,500 --> 00:00:38,000
-At a hundred, it's back.
+00:00:26,440 --> 00:00:28,280
+Onomato listens to both,
 
 12
-00:00:38,000 --> 00:00:44,000
-The knobs are physical:
-here, the size of the cave.
+00:00:28,300 --> 00:00:29,810
+and builds a real synthesizer
 
 13
-00:00:44,000 --> 00:00:47,000
-Five Variations re-seeds the noise,
+00:00:29,830 --> 00:00:32,727
+you can shape, verify and ship as code.
 
 14
-00:00:47,000 --> 00:00:50,000
-so repeated plays
-never sound copy-pasted.
+00:00:33,680 --> 00:00:35,423
+Record a quick imitation.
 
 15
-00:00:50,000 --> 00:00:53,500
-You can inspect every node.
+00:00:38,470 --> 00:00:40,790
+The raw audio stays in your browser.
 
 16
-00:00:53,500 --> 00:01:00,000
-Text-only prompts work too.
-The presets play with no API key at all.
+00:00:40,810 --> 00:00:42,901
+Only its contour goes to the model.
 
 17
-00:01:00,000 --> 00:01:04,000
-The model doesn't grade itself.
+00:00:43,410 --> 00:00:45,239
+Add a few words for the timbre.
 
 18
-00:01:04,000 --> 00:01:08,000
-Every patch is rendered offline and
-checked by four deterministic gates.
+00:00:47,610 --> 00:00:49,140
+Then hit Generate.
 
 19
-00:01:08,000 --> 00:01:13,000
-Structure and safety, headroom,
-a spectral target from fixed rules,
+00:00:49,560 --> 00:00:51,860
+Gemini designs a Web Audio graph
 
 20
-00:01:13,000 --> 00:01:18,000
-and Gate D: a contour match
-against my own recording.
+00:00:51,880 --> 00:00:54,660
+from thirteen DSP building blocks,
 
 21
-00:01:18,000 --> 00:01:23,000
-Here the first attempt failed.
+00:00:54,680 --> 00:00:57,160
+wiring your voice into timing and pitch.
 
 22
-00:01:23,000 --> 00:01:28,000
-The gate errors went back to the model
-as fixes, and the repair passed.
+00:00:57,550 --> 00:01:00,170
+The browser renders and tests each draft,
 
 23
-00:01:28,000 --> 00:01:35,000
-Envelope correlation 0.98,
-every onset matched.
+00:01:00,190 --> 00:01:02,909
+and failures go back to the model as
+fixes.
 
 24
-00:01:35,000 --> 00:01:40,000
-Export gives you a small JavaScript
-module with the same verified runtime:
+00:01:07,500 --> 00:01:09,862
+Verified. And it follows the rhythm.
 
 25
-00:01:40,000 --> 00:01:45,000
-no dependencies, no audio files.
-Or a WAV, or a share link.
+00:01:12,970 --> 00:01:14,500
+It's not an audio file.
 
 26
-00:01:45,000 --> 00:01:49,000
-Same imitation, text only:
-envelope correlation 0.05.
+00:01:14,520 --> 00:01:15,710
+It's an instrument.
 
 27
-00:01:49,000 --> 00:01:53,000
-With the vocal sketch: 0.98.
+00:01:15,730 --> 00:01:18,180
+Voice Follow sets how tightly it follows.
 
 28
-00:01:53,000 --> 00:01:57,000
-And we show where it breaks:
+00:01:18,200 --> 00:01:20,239
+At zero, the rhythm is gone.
 
 29
-00:01:57,000 --> 00:02:01,000
-it can't do speech, a Stradivarius,
-or a room of twenty conversations.
+00:01:24,930 --> 00:01:26,609
+At a hundred, it's back.
 
 30
-00:02:01,000 --> 00:02:06,000
-Partial run of our frozen eval:
-13 of 30 prompts finished.
+00:01:28,780 --> 00:01:30,730
+The other knobs were named by the AI
 
 31
-00:02:06,000 --> 00:02:10,000
-3 passed first try,
-9 after repair.
+00:01:30,750 --> 00:01:32,443
+for this exact sound.
 
 32
-00:02:10,000 --> 00:02:14,000
-It all works from the keyboard.
+00:01:34,870 --> 00:01:38,070
+Five Variations adds tiny random changes,
 
 33
-00:02:14,000 --> 00:02:18,000
-The knobs are real sliders
-for screen readers.
+00:01:38,090 --> 00:01:40,837
+so a game never fires the same shot twice.
 
 34
-00:02:18,000 --> 00:02:22,000
-Your raw recording never leaves
-the browser; only its contour is sent.
+00:01:46,670 --> 00:01:49,140
+Verification doesn't trust the model:
 
 35
-00:02:22,000 --> 00:02:26,000
-Try it at onomato-five.vercel.app
+00:01:49,160 --> 00:01:51,740
+four deterministic gates check safety,
 
 36
-00:02:26,000 --> 00:02:30,000
-Make the sound,
-and Onomato builds the synth.
+00:01:51,760 --> 00:01:54,500
+headroom, a rule-based spectral target,
+
+37
+00:01:54,520 --> 00:01:56,920
+and a contour match against the imitation.
+
+38
+00:01:56,940 --> 00:01:59,370
+This first draft failed two gates.
+
+39
+00:01:59,390 --> 00:02:00,930
+Each failure went back as a fix,
+
+40
+00:02:00,950 --> 00:02:03,611
+and the third and final repair passed.
+
+41
+00:02:04,210 --> 00:02:05,870
+Does the voice really help?
+
+42
+00:02:05,890 --> 00:02:08,050
+In our baseline, text alone matches
+
+43
+00:02:08,070 --> 00:02:11,690
+the imitation's envelope at 0.05.
+
+44
+00:02:11,710 --> 00:02:14,510
+Add the voice: 0.98.
+
+45
+00:02:14,530 --> 00:02:17,070
+The Test Lab also shows where it breaks:
+
+46
+00:02:17,090 --> 00:02:20,400
+speech, a solo violin, a crowded café.
+
+47
+00:02:20,780 --> 00:02:23,090
+All fifteen cases re-verify live,
+
+48
+00:02:23,110 --> 00:02:24,444
+right in your browser.
+
+49
+00:02:25,050 --> 00:02:28,080
+Happy with it? Export a WAV, a share link,
+
+50
+00:02:28,100 --> 00:02:30,090
+or a tiny JavaScript module
+
+51
+00:02:30,110 --> 00:02:32,660
+with the same verified runtime inside.
+
+52
+00:02:34,620 --> 00:02:35,640
+Onomato.
+
+53
+00:02:35,660 --> 00:02:37,370
+Make the sound with your mouth.
+
+54
+00:02:37,390 --> 00:02:40,971
+Try it free at onomato-five.vercel.app.

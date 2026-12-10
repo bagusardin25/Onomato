@@ -8,7 +8,7 @@
 
 ### Client-Orchestrated Closed-Loop Verification (`src/lib/pipeline/loop.ts`)
 - **Why verification runs in the browser (`OfflineAudioContext`) while synthesis runs in serverless routes:**
-  - Keeps each `/api/generate` and `/api/repair` call a single structured LLM request (bounded by `maxDuration = 60` and `AbortSignal.timeout(35_000)`).
+  - Keeps each `/api/generate` and `/api/repair` call a single structured LLM request (bounded by `maxDuration = 60`, initially `AbortSignal.timeout(35_000)` and later updated to a `52_000 ms` failover budget with `30_000 ms` per-attempt timeout in `src/lib/llm/providers.ts`).
   - Guarantees **ground-truth parity**: the PCM buffer measured by Gates B–D is the exact render the user hears and exports.
   - **Privacy by design:** raw microphone audio never leaves the browser. Only the compact numeric `SketchSummary` (`<= 64` downsampled points) is sent to `/api/generate` and `/api/repair`, and `patch.sketch` is stripped before every `/api/repair` call.
 - **Macro-Default Parity Fix (caught during Stage 3 integration):**
@@ -43,35 +43,35 @@ Measured via `npm run import:sketches -- --calibrate-only` (44.1 kHz stereo offl
 | **#15 `vocal-whisper`** | `synthetic-stand-in` | 1.50 s · 0% | `dry/pre-FX` | **7.2 dB** (FAIL) | r = 0.93 (`0 ms`) | **11 vs 1 · 0 ms** (FAIL) | Skipped (0% voiced) | FAIL / **FAIL** |
 
 ### Real Vocal Imitation Calibration (Pending User Recordings)
-- Status: **Awaiting 3 recorded clips** (`pew`, `beatbox`, `whisper`) per `PLAN.md` §10.1. Run `npm run import:sketches -- --pew <file> --beatbox <file> --whisper <file>` once recorded.
+- Status: **Awaiting 3 recorded clips** (`pew`, `beatbox`, `whisper`). Run `npm run import:sketches -- --pew <file> --beatbox <file> --whisper <file>` once recorded. *(See Section 9 for the latest re-verified synthetic stand-in numbers after Sections 6–7 updates.)*
 
 ---
 
-## 3. Evaluation Evidence (§6D, §6E, §6F)
+## 3. Evaluation Evidence
 
-### §6D — Frozen 30-Prompt Eval Set (`eval/prompts.json`)
+### Frozen 30-Prompt Eval Set (`eval/prompts.json`)
 - **Dataset:** 30 held-out prompts (6 foley, 6 UI, 6 sci-fi, 6 ambient, 6 abstract), zero verbatim overlap with the 15 Lab presets.
 - **Canonical SHA-256 (`promptsSha256`):** `8bb4baf6b2f407f92e89eb5a098fd98e5df33d1401ed9c62c46253c5783756c8`
 - **Deterministic Gate C rule coverage:** 22/30 rule-derived targets (`targetSource: "rule"`), 8/30 abstract/open-ended targets (`targetSource: "llm"`).
-- **Status:** Frozen and ready for git commit **before** the first live eval run (`npm run eval:run -- --critic` or `/lab` → **Run 30-Prompt Eval** once `.env.local` has a Gemini key).
+- **Status:** Committed prior to live runs. A partial live `--critic` run (`13/30` prompts completed before free-tier quota/busy errors) is committed in `eval/results/eval-critic-2026-12-09-14-35.json` (see Section 9); the remaining 17 prompts can be resumed with `npm run eval:run -- --critic --resume`.
 
-### §6F — Baseline: Text-Only vs. Text + Vocal Sketch
+### Baseline: Text-Only vs. Text + Vocal Sketch
 Measured via `npm run eval:baseline -- --offline-presets` (`eval/results/baseline-presets-2026-12-09.json`):
 
 | Pair | Prompt | Condition | Gate D | Envelope `r` (lag) | Onsets (out/in · med err) | Pitch `r` | Vocal Sketch Gain (`Δ`) |
 |---|---|---|---|---|---|---|---|
 | **`pew-laser`** | Laser ricochet in a wet cave | Text-Only (`laser-cave`) | **FAIL** | `r = 0.05` (`-50 ms`) | `1/3` (`320 ms`) | skipped | — |
-| **`pew-laser`** | Laser ricochet in a wet cave | Text + Vocal (`vocal-pew`) | **PASS** | **`r = 0.98`** (`-10 ms`) | **`3/3` (`0 ms`)** | **`r = 0.90`** | **`Δenv +0.93` · `Δerr -320 ms`** |
+| **`pew-laser`** | Laser ricochet in a wet cave | Text + Vocal (`vocal-pew`) | **PASS** | **`r = 0.98`** (`-10 ms`) | **`3/3` (`0 ms`)** | **`r = 0.95`** (53 frames) | **`Δenv +0.93` · `Δerr -320 ms`** |
 | **`beatbox-rain`** | Rain on a tin roof | Text-Only (`rain-tin`) | **FAIL** | `r = 0.12` (`+50 ms`) | `0/4` (`—`) | skipped | — |
 | **`beatbox-rain`** | Rain on a tin roof | Text + Vocal (`vocal-beatbox-rain`) | **PASS** | **`r = 0.89`** (`-10 ms`) | **`4/4` (`0 ms`)** | skipped (0% voiced) | **`Δenv +0.77` · `4/4` onsets** |
 
 *(Live LLM baseline via `npm run eval:baseline` runs alongside the 15 Lab traces once `.env.local` Gemini key is added.)*
 
-### §6E — Blind Human Listening Test (`/listen` & `eval/listening-test.json`)
+### Blind Human Listening Test (`/listen` & `eval/listening-test.json`)
 - Self-contained browser-rendered protocol verified end to end (`10` 4-choice blind ID items vs. 25% chance + `3` vocal sketch rhythm pairs + 1-click JSON tally export).
 - Automatically switches from `1.0-pilot-presets` to `1.0-llm-generated` as soon as `recorded-traces.json` contains real LLM patches.
 - Tally aggregator (`npm run eval:listening`) computes exact upper-tail binomial p-values vs. 25% random chance.
-- Status: Ready to send `/listen` URL to 3–5 non-team listeners once deployed (Stage 5) or populated with live LLM sounds.
+- Status: Live at `https://onomato-five.vercel.app/listen`; awaiting responses from 3–5 non-team listeners (`participantCount: 0`).
 
 ---
 
@@ -105,7 +105,7 @@ Measured via `npm run eval:baseline -- --offline-presets` (`eval/results/baselin
 2. **Tally schema mismatch (`src/lib/eval/listening-tally.ts` vs `ListeningTestView.tsx`):** Aligned `ParticipantTallySchema` fields (`protocolVersion`, `completedAt`, `task1.answers`, `task2.answers`) 1:1 with `/listen`'s exported JSON so `npm run eval:listening` validates browser tallies verbatim.
 3. **MediaRecorder cleanup & AudioContext resume (`src/lib/vocal/capture.ts`):** Guarded `new MediaRecorder(...)` so unsupported browsers release mic tracks cleanly without leaking the mic indicator, and explicitly resumed the metering `AudioContext` for Firefox/Safari.
 4. **Sticky Keyboard Shortcuts popover (`src/components/StudioWorkspace.tsx`):** Browser QA caught that pressing `?` while scrolled down rendered the shortcuts dialog offscreen above the viewport (`y: -565px`). Fixed by anchoring it `sticky top-[60px] z-20` directly under the sticky header.
-5. **Accessibility polish (§7):** Added skip-to-content links on `/`, `/lab`, `/listen`; focus-on-open & focus-restore-on-close in `ExportModal.tsx`; `role="img"` on visualizer `<canvas>`.
+5. **Accessibility polish:** Added skip-to-content links on `/`, `/lab`, `/listen`; focus-on-open & focus-restore-on-close in `ExportModal.tsx`; `role="img"` on visualizer `<canvas>`.
 
 ---
 
@@ -143,7 +143,7 @@ Live vocal-sketch runs failed Gate D the same way every time: the model designed
 
 ### Voice owns timing in Gate C
 
-The live beatbox + "rain on a tin roof" run failed 4 iterations in a row on Gate C *attack*: the rain rule wants a gradual 20–320 ms onset, the voice-follow pass makes the hits sharp, and every repair undid one to satisfy the other. The same conflict made hand-authored case #11 a documented GATE FAIL. Since the product's rule is *text for timbre, voice for shape*, Gate C now treats duration and attack as informational when a sketch is present (labelled "from voice", with a note that Gate D checks timing) and keeps checking spectral class and character. Case #11 now passes all four gates; the Lab moves from 10 PASS · 3 LIMIT · 2 GATE FAIL to **11 PASS · 3 LIMIT · 1 GATE FAIL** (#15, the whisper sketch, still fails Gate D clarity and rhythm, as designed). The row for #11 in section 4 above records the earlier result.
+The live beatbox + "rain on a tin roof" run failed 4 iterations in a row on Gate C *attack*: the rain rule wants a gradual 20–320 ms onset, the voice-follow pass makes the hits sharp, and every repair undid one to satisfy the other. The same conflict made hand-authored case #11 a documented GATE FAIL. Since the product's rule is *text for timbre, voice for shape*, Gate C now treats duration and attack as informational when a sketch is present (labelled "from voice", with a note that Gate D checks timing) and keeps checking spectral class and character. Case #11 now passes all four gates; the Lab moves from 10 PASS · 3 LIMIT · 2 GATE FAIL to **11 PASS · 3 LIMIT · 1 GATE FAIL** (#15, the whisper sketch, still fails Gate D clarity and rhythm, as designed). The row for #11 in Section 2 above records the earlier result.
 
 The live "sound of the color purple" run failed 4 times on duration (2.18 s vs 3–5 s) because the model kept lengthening the envelope while both oscillators stopped at 0.5 s. Gate C's duration diagnostic now names the source that ends first ("the longest, 'osc1', ends at 0.50 s, so envelopes alone cannot lengthen the sound") or says when the render itself is too short.
 
@@ -200,3 +200,40 @@ Before spending quota on the frozen eval and the Lab traces, the runners were ma
 - `npm run quota:check` sends one tiny request per model in the chain. Late on Dec 9, all 4 models answered, so the 429 in the listening run was most likely a per-minute limit on audio-heavy requests, not the daily quota.
 
 Budget: with `--critic`, each prompt costs 3–7 LLM calls (1 design, 0–3 repairs, 2 critic stages, at most 1 refinement): 90–210 calls for the eval and 45–105 for the Lab traces, spread over the 4-model chain.
+
+---
+
+## 9. Partial Frozen Eval, Live Demo Run & Pre-Submission Verification (Dec 9–10, 2026)
+
+### Partial 30-Prompt Frozen Eval (`eval/results/eval-critic-2026-12-09-14-35.json`)
+First live `--critic` run against `eval/prompts.json` (`promptsSha256: 8bb4baf6…3756c8`, `gitSha: 0e318a2`, 4-model Gemini failover chain):
+
+| Metric | Measured Value |
+|---|---|
+| Prompts attempted / completed | `19` attempted · **`13/30` completed** (`6` API errors, `3` interrupted by high-demand/quota limits) |
+| Categories completed | `foley` 5 (1 → 4 pass) · `ui` 5 (1 → 4 pass) · `scifi` 3 (1 → 1 pass) · `ambient` 0 · `abstract` 0 |
+| Iteration-1 gate pass rate | **3/13 (23.1%)** |
+| Post-repair gate pass rate | **9/13 (69.2%)** |
+| Mean repair iterations / latency | `1.69` repairs · `54.0 s` |
+| Remaining gate failures (4 failing completed prompts) | Gate A `0` · Gate B `1` · Gate C `3` · Gate D `0` (text-only prompts skip Gate D) |
+| Blind audio critic (`--critic`) | `12` evaluated · **1/12 (8.3%)** blind match |
+| Calls per model in failover chain | `gemini-3.1-flash-lite` (20) · `gemini-3.5-flash-lite` (14) · `gemini-2.5-flash` (9) · `gemini-flash-lite-latest` (6) |
+
+The run stopped early under free-tier rate/high-demand limits; the remaining 17 prompts (including `ambient` and `abstract`) can be resumed on the same prompt set with `npm run eval:run -- --critic --resume`.
+
+### Re-Verified Gate D Calibration (`npm run import:sketches -- --calibrate-only`, Dec 10, 2026)
+After the Section 6 Gate C timing update and Section 7 `vocal-pew` register update:
+- **#7 `vocal-pew`** (`synthetic-stand-in`, 1.50 s, 58% voiced): Gate C **PASS** · Gate D **PASS** (`dry/pre-FX`) · SNR `59.2 dB` · envelope `r = 0.98 (-10 ms)` · `3 vs 3` onsets (`0 ms`) · pitch `r = 0.95` over `53` frames.
+- **#11 `vocal-beatbox-rain`** (`synthetic-stand-in`, 1.36 s, 0% voiced): Gate C **PASS** · Gate D **PASS** (`dry/pre-FX`) · SNR `49.9 dB` · envelope `r = 0.89 (-10 ms)` · `4 vs 4` onsets (`0 ms`).
+- **#15 `vocal-whisper`** (`synthetic-stand-in`, 1.50 s, 0% voiced): Gate C **PASS** · Gate D **FAIL** (`dry/pre-FX`) · SNR `7.2 dB` (FAIL) · envelope `r = 0.92 (0 ms)` · `9 vs 1` onsets (FAIL).
+
+### Live Deployed Demo Run (`https://onomato-five.vercel.app`, Dec 9, 2026)
+Captured directly from the production Vercel deployment for the 2:44 demo video (`https://youtu.be/LTsc_9g2pSI`) and `docs/screenshots/01`–`06`:
+- **Input:** 1.32 s three-shot *"pew"* imitation (`3` onsets, `36%` voiced, `59.6 dB` SNR) + `"laser ricochet in a wet cave"`.
+- **Self-repair trace:** *Wet Cave Laser Ricochet* (1.62 s), answered by `gemini-3.1-flash-lite` after 2 busy/failed models in the fallback chain. Draft #1 failed Gates C and D (centroid `348 Hz` vs `bright`, `5` vs `3` onsets, pitch `r = 0.15`); Repairs 1/3 and 2/3 still failed Gate D; Repair 3/3 passed **Verified 4/4** in 4 iterations (`67.1 s`): envelope `r = 0.92 (-10 ms)`, `3 vs 3` onsets (`0 ms` median error), pitch `r = 0.99` over `45` frames.
+- **Live export footprint:** Standalone ES module **33.8 KB** (`3.1 KB` patch JSON + `29.3 KB` embedded `onomato-runtime.mjs` + `1.4 KB` wrapper); share URL **2,091 chars**.
+
+### Final Pre-Submission Verification (Dec 10, 2026)
+- **Automated tests (`npm test`):** **16 Vitest files, 102/102 tests passing** (102nd test added in `4fe427a`).
+- **Static checks & build:** `npm run typecheck`, `npm run lint`, and `npm run build` all clean.
+- **Repository & secret hygiene:** `demo/captions.srt` synced to the published 2:44 demo video captions; `demo-video/` ignored in `.gitignore`, `eslint.config.mjs`, and `.vercelignore`; zero API keys, tokens, or private data in tracked files, git history, or screenshots.

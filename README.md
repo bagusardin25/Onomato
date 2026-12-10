@@ -45,7 +45,7 @@ Frames from one recorded run of the live app (Dec 9, 2026), the same run shown i
 <td width="50%"><img src="docs/screenshots/06-test-failure-lab.jpg" alt="Test and Failure Lab summary and known failures"><br><b>Test & Failure Lab.</b> 15 cases re-verified live in the browser with no API key: PASS 11 · LIMIT 3 · FAIL 1, known failures shown on purpose.</td>
 </tr>
 <tr>
-<td colspan="2"><img src="docs/screenshots/05-evaluation-evidence.jpg" alt="Measured evaluation evidence: prompt eval, text vs. vocal baseline, blind listening test"><br><b>Measured evidence.</b> Zero-key text vs. vocal baseline on the same imitation: <code>pew-laser</code> text only r = 0.05 (1/3 pass), with the vocal sketch r = 0.98 (3/3).</td>
+<td colspan="2"><img src="docs/screenshots/05-evaluation-evidence.jpg" alt="Measured evaluation evidence: prompt eval, text vs. vocal baseline, blind listening test"><br><b>Measured evidence.</b> Zero-key text vs. vocal baseline on the same imitation: <code>pew-laser</code> text only FAIL, r = 0.05 (1/3 onsets), with the vocal sketch PASS, r = 0.98 (3/3 onsets).</td>
 </tr>
 </table>
 
@@ -168,7 +168,7 @@ Measured with `npm run eval:baseline -- --offline-presets` ([`eval/results/basel
 
 [`eval/prompts.json`](eval/prompts.json) holds 30 held-out prompts (6 each of foley, UI, sci-fi, ambient and abstract) with no overlap with the Lab presets, SHA-256 `8bb4baf6…3756c8`. It is committed before the first live run so the list cannot be chosen after seeing results. Every result file records the git SHA (and whether the tree had uncommitted changes), prompts hash, LLM calls per model, per-prompt latency, iteration-1 vs final gate results and repair counts. Pass rates are over prompts that ran to completion: a prompt lost to an API error (quota, busy model, network), including a repair loop cut short by one, is listed as an API error rather than counted as a failure, and `--resume` re-runs exactly those prompts on the same code.
 
-_Live results: TODO, pending the first run with an API key._
+**Partial live `--critic` run** ([`eval/results/eval-critic-2026-12-09-14-35.json`](eval/results/eval-critic-2026-12-09-14-35.json), stopped under free-tier quota/high-demand limits after 19 attempted prompts): **13/30 completed** (5 foley, 5 UI, 3 sci-fi; ambient and abstract not yet reached; 6 API errors, 3 interrupted). Over the 13 completed prompts: **3/13 (23.1%)** passed on iteration 1 → **9/13 (69.2%)** passed after repair (mean 1.69 repairs, 54.0 s; remaining fails: 0 Gate A, 1 Gate B, 3 Gate C), and the blind audio critic matched **1/12 (8.3%)**. The remaining 17 prompts can be resumed with `npm run eval:run -- --critic --resume`.
 
 ### Automated listening check (are the presets recognisable?)
 
@@ -188,7 +188,7 @@ So the presets are recognised above chance in the top 3, but the listener never 
 
 `/listen` runs 10 forced-choice identification items (chance = 25%) and 3 vocal-rhythm pairs. `npm run eval:listening` merges the anonymous tallies into [`eval/listening-test.json`](eval/listening-test.json) and computes exact binomial p-values against chance.
 
-_Results: TODO, pending responses from 3–5 non-team listeners._
+*No external human listener responses have been collected yet (`participantCount: 0` in [`eval/listening-test.json`](eval/listening-test.json)); the protocol is live at [`/listen`](https://onomato-five.vercel.app/listen) and ready for 3–5 non-team participants.*
 
 ### Automated tests
 
@@ -196,8 +196,8 @@ _Results: TODO, pending responses from 3–5 non-team listeners._
 
 ### Measured footprint
 
-- Standalone JS export (vocal sketch laser, readable default): **34.0 KB** total = 3.6 KB patch JSON + 29.0 KB embedded runtime + 1.4 KB wrapper. Tiny fixed-synth generators such as ZzFX are far smaller; Onomato trades size for a readable runtime that matches the verified render exactly.
-- Share URL with a quantized vocal sketch: **2,364 characters**.
+- Standalone JS export (live demo *Wet Cave Laser Ricochet*, readable default): **33.8 KB** total = 3.1 KB patch JSON + 29.3 KB embedded verified runtime (`onomato-runtime.mjs`) + 1.4 KB wrapper; compact mode strips comments and whitespace on demand. Tiny fixed-synth generators such as ZzFX are far smaller; Onomato trades size for a readable runtime that matches the verified render exactly.
+- Share URL with a quantized vocal sketch: **2,091 characters** on the live demo run (**2,364 characters** on the bundled `vocal-pew` preset; soft cap 4,000).
 
 ---
 
@@ -289,14 +289,18 @@ src/
     ├── analysis/             # FFT, acoustic features, intent rules, Gates A–D
     ├── vocal/                # mic capture, YIN pitch tracker, contour extraction
     ├── pipeline/             # verify.ts, loop.ts (generate → verify → repair → critic)
-    ├── llm/                  # providers + failover, prompts, schemas, rate limiter
-    ├── presets/              # 15 Lab cases, vocal sketch fixtures, recorded traces
-    ├── eval/                 # eval, baseline and listening-test runners
-    ├── schema/patch.ts       # PatchGraphV1, defaults, bounds, normalizePatch()
+    ├── llm/                  # providers + failover, prompts, recipes, schemas, rate limiter
+    ├── presets/              # 15 Lab cases, 8 Game SFX presets, vocal sketch fixtures, recorded traces
+    ├── eval/                 # eval, baseline and listening-test runners + committed snapshots
+    ├── schema/               # patch.ts (PatchGraphV1, defaults, bounds), autofix.ts
     └── share/url-codec.ts    # compressed share URLs
+demo/                         # demo video subtitles (captions.srt)
+docs/screenshots/             # Studio, repair trace, export, eval and Lab screenshots
 eval/                         # frozen prompts, listening-test data, committed results
-scripts/                      # runtime build, trace recorder, eval and import tools
-tests/                        # Vitest suite
+scripts/                      # runtime build, trace recorder, eval, quota and import tools
+tests/                        # Vitest suite (16 files, 102 tests)
+BUILD_LOG.md                  # engineering, calibration and verification log
+LICENSE                       # MIT License
 ```
 
 ---
@@ -331,7 +335,7 @@ tests/                        # Vitest suite
 ## Built during the event and AI assistance
 
 - **Everything in this repository was built during AI OpenBuild, Dec 9–11, 2026.** The only pre-existing parts are the `create-next-app` scaffold and the open-source packages listed above. No external datasets are used; the eval prompts and Lab cases were written for this project.
-- **AI coding assistance:** code, tests and documentation were written with an AI coding assistant (Claude Code). _TODO: list any other AI tools used._
+- **AI coding & media assistance:** code, tests, documentation, and pre-submission checks were written and reviewed with AI coding assistants (Claude Code and Gemini). In the demo video, the narration is an AI voice (Kokoro TTS), the background music was generated, and the *"pew"* imitation fed to the microphone is also a TTS voice (labelled on screen).
 - **AI in the product:** an LLM designs and repairs the DSP graphs and, optionally, critiques the rendered audio. All rendering, measurement and gating is deterministic code.
 
 ## Team
@@ -339,8 +343,8 @@ tests/                        # Vitest suite
 We are a team of two.
 
 - **Grady Xiao Yan Lupertama**, research and brainstorming: looked into the problem and existing tools, and worked out with Bagus what Onomato should be and do.
-- **Bagus Ardin Prayoga** ([@bagusardin25](https://github.com/bagusardin25)), execution: turned that into the working app (with the AI coding assistant mentioned above), from the Studio, DSP engine, generate-and-repair loop and gates to the tests, the deployment and the demo video.
+- **Bagus Ardin Prayoga** ([@bagusardin25](https://github.com/bagusardin25)), execution: turned that into the working app (with the AI coding assistants mentioned above), from the Studio, DSP engine, generate-and-repair loop and gates to the tests, the deployment and the demo video.
 
 ## License
 
-_TODO: choose a license._
+Released under the [MIT License](LICENSE).

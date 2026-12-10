@@ -5,3 +5,10 @@
 .claude
 *.tsbuildinfo
 coverage
+demo-video
+demo
+docs
+research
+PLAN.md
+HACKATHON_RULES.md
+AGENTS.md
